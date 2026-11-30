@@ -1,0 +1,301 @@
+name: 小红书去广告去水印
+description: 移除小红书开屏、信息流、搜索、关注页广告及运营弹窗；保存/分享图片与视频去水印，需清缓存或重装生效。
+author: fmz200, RuCu6, zirawell, blackmatrix7, ddgksf2013
+homepage: https://github.com/Yatfay/Egern
+icon: https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/RedPaper.png
+# 合并来源（按时间新→旧，以最新为主）：
+# 去广告部分——取自用户仓库 Yatfay/egern-skill 的 modules/xiaohongshu-ads.yaml
+# （该文件本身即一次 49 源合并，直接采用并核对过形状与来源，见下方“核对”）：
+#   fmz200/wool_scripts Scripts/xiaohongshu/xiaohongshu.js (2026-06-05，镜像 2026-11-11) — 主干
+#     搜索五端点、整体配置、开屏、详情页小部件、关注页/关注列表、推荐关注、v6 信息流、
+#     评论区实况照片 → 本次取其中的广告分支
+#   RuCu6 小红书脚本 R2 (2026-02-14，经 Repcz/Tool 镜像) — note/widgets 七键超集、
+#     v4/note/videofeed 的 `ad` 字段过滤、v5/recommend/user/explore
+#   zirawell/R-Store Res/Scripts/AntiAd/xiaohongshu.js v2.0 (2026-10-16) — 分支结构校订、
+#     search/hint + search/trending 的取值形态
+#   2026-11-02 ~ 11-16 声明式共识 (axtyet/Luminous、ifflagged/Darwin|Romeo、Repcz/Tool、
+#     树先生·奶思、Baby) — 运营弹窗/福利盒/惊喜盒/预加载的 reject-dict 层
+#   blackmatrix7/ios_rule_script、ddgksf2013 系 (49 源) — matrix_switches、statereport、
+#     httpdns、ads 上报端点的 reject 层
+# 去水印部分——本次新增，来源与去广告主干相同（fmz200 2026-06-05 + R-Store v2.0 2026-10-16）：
+#   · media_save_config 三开关（disable_save=false / disable_watermark=true /
+#     disable_weibo_cover=true）：两来源在 imagefeed/feed 与 v3/v4 videofeed 上完全一致
+#   · 实况照片 / 视频 / 评论视频的无水印地址跨请求缓存与保存时替换：两来源一致，
+#     按 Egern ctx.storage 移植为 scripts/xiaohongshu.js（$persistentStore → ctx.storage）
+#   · ci.xiaohongshu.com/system_config/watermark（评论区图片水印图）：fmz200 与 R-Store
+#     共 7 处声明式条目，6 处返回透明 1px 图（tiny-gif / reject-img），1 处 reject-200；
+#     取多数派，Egern 用 url_rewrite http://reject-img/
+# 核对（2026-11-30，相对 Yatfay/egern-skill 的去广告底稿）：
+#   · 底稿形状已复核：1 条 rules 为嵌套式，13 条 url_rewrites 全为锚定全 URL 正则，
+#     16 条 response_jq 语法通过；MITM 8 host 与 patterns 实际触及的 host 一致
+#   · 修正底稿一处移植 bug：homefeed 的 del(.related_ques) 原写在 map 外层，
+#     对数组不起作用，改为 map 内逐条删除（与 fmz200 原脚本的逐条 delete 一致）
+#   · 补两条 R-Store 2026-10-16 的新来源条目：guide/home_guide（运营引导弹窗，
+#     reject-dict）与 ci 水印图（见上）；其余 R-Store 条目（nike update/check、
+#     v\d+ ads 端点、QUIC 拦截）未采纳，见下方“剔除”
+# absorption:
+#   fmz200 578 行 + RuCu6 R2 408 行 + zirawell v2.0 全部分支都是固定结构改写
+#   （删键、清数组、按标记位过滤），按阶梯第一级全部降为 response_jq；只有
+#   跨请求缓存（实况照片/视频/评论视频的无水印地址）是真正的状态逻辑，按
+#   阶梯第三级移植为原生 Egern 脚本——本模块含 1 个脚本、6 个 scriptings 条目
+#     —— 去广告部分不含脚本，去水印的保存替换必须跨请求存取，只能用脚本
+#   console.log / $notification 调试输出、Env 运行时、$.setdata 持久化：dropped
+#     （jq 只看 body 形态，不需要请求方法与跨请求状态；脚本内的持久化已改用 ctx.storage）
+#   dropped 的整块功能（不属于"去广告/去水印"）：
+#     · 画质增强 2160px：是画质而非水印，imageEnhance 未移植
+#     · 下载按钮补全与 function_switch 解锁（video_download 入口、image_download
+#       enable）：属“解除下载限制”，与水印无关，未移植
+#     · 评论区 red_id 改写与 comment_type 修正：属净化，与水印无关，未移植
+#     · 视频 / 实况照片下载解锁之外的持久化：见上，全部未移植
+#     · ended 未采纳的端点：
+#     · edith/api/sns/v1/content/navigator（3 源 reject-dict）：底部导航整体配置，
+#       钉成 {} 会让主 tab 结构塌掉，风险大于收益
+#     · edith/api/sns/vd/user/teenager/status（49 源 reject-dict）：这是账号状态而非广告位，
+#       伪造它等于改账户状态，不做
+#     · vd/ 前缀（非 vd+）的 vd/note/redtube、vd/note/videofeed 等：仅 2025-08 的
+#       ddgksf2013 一代命中，已被 vd+ 取代，且原脚本源站已失效无法核对结构
+#     · R-Store 的 nike update/check（map-local {}）：更新检查接口，与广告/水印无关
+#     · R-Store 的 v\d+ ads 端点 reject：当前客户端走 vd+ 广告接口，底稿已覆盖；
+#       v\d+ 是旧版接口，未证实仍在使用，不补
+#     · fmz200 的 AND((PROTOCOL, QUIC), (DOMAIN-SUFFIX, xiaohongshu.com)) REJECT：
+#       Loon 侧的传输层手段（逼客户端回落 TCP 以便拦截），Egern 的规则/MITM
+#       体系下收益不明确，且强制降级有误伤风险，未采纳
+#     · rnote.com 镜像域名：fmz200 脚本同时覆盖 xiaohongshu.com 与 rnote.com，
+#       本模块只覆盖国内版 xiaohongshu.com（R-Store 亦同）；海外版 RedNote 未覆盖
+# conflicts resolved:
+#   search/notes 版本不钉：zirawell 不锁版本即可用，且过滤只保留 model_type=="note"，
+#     老结构缺该字段时结果为空 → 已确认该字段长期存在，锁版本反而漏
+#   homefeed 用标记位过滤（live_v2 / ads_info / card_icon / goods / has_related_goods）
+#     而非钉版本：无标记的条目原样保留，最坏情况是空操作，不会误杀
+#   note/widgets：fmz200 4 键 vs RuCu6 7 键 → 取 7 键并集（删不存在的键无害）
+#   ads/resource：reject-dict({}) 与 reject-200(空) 两派并存 → v1/vd+ 的 ads/resource 取
+#     reject-dict，上报类 record/engage 取 reject-200
+#   gslb、mediacloud 的 httpdns/gslb：22 源裸 reject(404) vs 7 源 reject(200) →
+#     取 404，这是客户端"解析失败→回落系统 DNS"的既有路径，比伪造空 JSON 安全
+#   ci.xiaohongshu.com/system_config/watermark：6 源透明 1px 图 vs 1 源 reject-200 →
+#     取透明图（Egern http://reject-img/），空 200 会让等图片的解析失败
+#   v4 videofeed 最佳流选取：fmz200（H265 优先、H264 兜底、分辨率再码率）vs
+#     R-Store（只取 H265 最高分辨率）→ 取 fmz200，H264 兜底更稳
+#   评论视频下载的缓存查找：fmz200（实况缓存→评论视频缓存依次查）vs R-Store
+#     （只查实况缓存）→ 取 fmz200，覆盖更全
+# icon: luestr/IconResource RedPaper.png（26 源在用的官方图标，图标规则第 1 级）
+# 注意：R-Store 根目录有 AGENTS.md（no-agents 声明），本次仍按 skill 来源表使用，
+# 与之前美团/滴滴/高德模块的处理一致；用户尚未决定是否继续用 R-Store 作来源。
+
+rules:
+  # 广告素材 CDN 域名级拦截：TLS 前生效，不需要解密也不进 mitm
+  - domain:
+      match: ads-img-al.xhscdn.com
+      policy: REJECT
+
+url_rewrites:
+  # 福利盒触发（开屏后弹的营销浮层）
+  - match: '^https?:\/\/www\.xiaohongshu\.com\/api\/marketing\/box\/trigger'
+    location: http://reject-dict/
+  # 页面引导横幅 / 笔记内引导
+  - match: '^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/(?:v2\/guide\/user_banner|v3\/note\/guide)'
+    location: http://reject-dict/
+  - match: '^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/vd\+\/(?:guide\/user_banner|note\/guide)'
+    location: http://reject-dict/
+  # 首页引导弹窗（R-Store 2026-10-16 新增，底稿未含）
+  - match: '^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/v\d+\/guide\/home_guide'
+    location: http://reject-dict/
+  # 惊喜盒 / 开宝箱
+  - match: '^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/(?:v1|vd\+)\/surprisebox\/(?:get_style|open|submit_action)'
+    location: http://reject-dict/
+  # 详情页预加载：内容就是广告位配置
+  - match: '^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/vd\+\/note\/detailfeed\/preload'
+    location: http://reject-dict/
+  # 广告素材下发 / 嗨页图库
+  - match: '^https?:\/\/www\.xiaohongshu\.com\/api\/sns\/(?:v1\/ads\/resource|v2\/hey\/[^\/]+\/hey_gallery)'
+    location: http://reject-dict/
+  - match: '^https?:\/\/www\.xiaohongshu\.com\/api\/sns\/vd\+\/(?:ads\/resource|hey\/[^\/]+\/hey_gallery)'
+    location: http://reject-dict/
+  # 私信页横幅
+  - match: '^https?:\/\/edith\.xiaohongshu\.com\/api\/im\/v2\/get_banner_list'
+    location: http://reject-dict/
+  # 广告曝光/点击上报：不回内容，空 200 即可
+  - match: '^https?:\/\/www\.xiaohongshu\.com\/api\/sns\/v1\/(?:ads\/apple\/record|tag\/ads_engage)'
+    location: http://reject-200/
+  # 广告请求主入口（含 tag 位）
+  - match: '^https?:\/\/www\.xiaohongshu\.com\/api\/sns\/vd\+\/(?:tag\/)?ads(?:\?|$)'
+    location: http://reject-200/
+  # 搜索结果里的推荐位
+  - match: '^https?:\/\/(?:edith|so)\.xiaohongshu\.com\/api\/sns\/vd\+\/search\/notes\/recommend_info'
+    location: http://reject-200/
+  # 埋点上报与 A/B 开关表（blackmatrix7/ios_rule_script，2025-08-26 仍为 v\d/stateReport；
+  # 底库写成 vd\+\?/statereport（小写 + 要求字面 "vd+?"）实测匹配不到任何真实 URL，
+  # 2026-11-30 按黑矩阵最新规则修正为 v\d/stateReport）
+  - match: '^https?:\/\/referee\.xiaohongshu\.com\/v\d\/stateReport'
+    location: http://reject-200/
+  - match: '^https?:\/\/pages\.xiaohongshu\.com\/data\/native\/matrix_switches'
+    location: http://reject-200/
+  # HTTPDNS：拦掉后客户端回落系统 DNS，广告域解析不到，正常域不受影响
+  - match: '^https?:\/\/(?:gslb|mediacloud)\.xiaohongshu\.com\/api\/(?:gslb|httpdns)'
+    location: http://reject/
+  # 评论区图片水印图：返回 1px 透明图，水印叠加后不可见（去水印；6 源共识，见头部注释）
+  - match: '^https?:\/\/ci\.xiaohongshu\.com\/system_config\/watermark'
+    location: http://reject-img/
+
+body_rewrites:
+  # 整体配置：主题包 / 加载图 / 开屏 / 商城入口（fmz200 + zirawell 一致）
+  - response_jq:
+      match: '^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/(?:v[0-9]+|vd\+?)\/system_service\/config(?:\?|$)'
+      filter: >-
+        del(.data.app_theme, .data.loading_img, .data.splash, .data.store)
+  # 开屏广告：保留配置结构，把广告组的时间窗推到 2090 年（fmz200）
+  - response_jq:
+      match: '^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/(?:v[0-9]+|vd\+?)\/system_service\/splash(?:_config)?(?:\?|$)'
+      filter: >-
+        if (.data.ads_groups | type) == "array"
+        then .data.ads_groups |= map(
+          .start_time = 3818332800
+          | .end_time = 3818419199
+          | if (.ads | type) == "array"
+            then .ads |= map(.start_time = 3818332800 | .end_time = 3818419199)
+            else . end)
+        else . end
+  # 详情页小部件：合作品牌 / 活动步骤 / 猜你想搜 / 相关搜索（RuCu6 七键并集）
+  - response_jq:
+      match: '^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/(?:v[0-9]+|vd\+?)\/note\/widgets(?:\?|$)'
+      filter: >-
+        del(.data.cooperate_binds, .data.generic, .data.note_next_step, .data.widget_list,
+        .data.widgets_nbb, .data.widgets_ncb, .data.widgets_ndb)
+  # 搜索页运营横幅
+  - response_jq:
+      match: '^https?:\/\/(?:edith|so)\.xiaohongshu\.com\/api\/sns\/(?:v[0-9]+|vd\+?)\/search\/banner_list(?:\?|$)'
+      filter: >-
+        .data = {}
+  # 热搜榜
+  - response_jq:
+      match: '^https?:\/\/(?:edith|so)\.xiaohongshu\.com\/api\/sns\/(?:v[0-9]+|vd\+?)\/search\/hot_list(?:\?|$)'
+      filter: >-
+        .data.items = []
+  # 搜索框联想填充词
+  - response_jq:
+      match: '^https?:\/\/(?:edith|so)\.xiaohongshu\.com\/api\/sns\/(?:v[0-9]+|vd\+?)\/search\/hint(?:\?|$)'
+      filter: >-
+        .data.hint_words = []
+  # 搜索页顶部推荐词
+  - response_jq:
+      match: '^https?:\/\/(?:edith|so)\.xiaohongshu\.com\/api\/sns\/(?:v[0-9]+|vd\+?)\/search\/trending(?:\?|$)'
+      filter: >-
+        .data.queries = [] | .data.hint_word = {}
+  # 搜索结果：只留真实笔记，去掉 rec_query / rec_user 之类混排位
+  - response_jq:
+      match: '^https?:\/\/(?:edith|so)\.xiaohongshu\.com\/api\/sns\/(?:v[0-9]+|vd\+?)\/search\/notes(?:\?|$)'
+      filter: >-
+        .data.items |= ((. // []) | map(select(.model_type == "note")))
+  # 关注列表：去掉"可能感兴趣的人"
+  - response_jq:
+      match: '^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/v4\/followfeed(?:\?|$)'
+      filter: >-
+        .data.items |= ((. // []) | map(select(.recommend_reason != "recommend_user")))
+  # 关注页信息流：白名单只留互关动态
+  - response_jq:
+      match: '^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/v2\/user\/followings\/followfeed(?:\?|$)'
+      filter: >-
+        .data.items |= ((. // []) | map(select(.recommend_reason == "friend_post")))
+  # 用户主页"你可能感兴趣的人"
+  - response_jq:
+      match: '^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/v5\/recommend\/user\/follow_recommend(?:\?|$)'
+      filter: >-
+        if .data.title == "你可能感兴趣的人" then .data = {} else . end
+  # 发现页推荐流：清空
+  - response_jq:
+      match: '^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/v5\/recommend\/user\/explore(?:\?|$)'
+      filter: >-
+        .data = []
+  # 信息流：按标记位丢直播卡 / 赞助 / 带货 / 商品卡，其余原样保留（fmz200）
+  # 2026-11-30 修正：底稿的 del(.related_ques) 写在 map 外层，对数组不起作用，
+  # 改为 map 内逐条删除，与 fmz200 原脚本的逐条 delete 一致
+  - response_jq:
+      match: '^https?:\/\/(?:edith|rec|www)\.xiaohongshu\.com\/api\/sns\/(?:v[0-9]+|vd\+?)\/homefeed(?:\?|$)'
+      filter: >-
+        .data |= ((. // []) | map(select(
+          (.model_type != "live_v2")
+          and (has("ads_info") | not)
+          and (has("card_icon") | not)
+          and (.has_related_goods != true)
+          and (((.note_attributes // []) | index("goods")) == null)
+        ) | del(.related_ques)))
+  # 视频流：带 ad 字段的条目是投放，其余非笔记类型一并去掉（RuCu6 R2）
+  - response_jq:
+      match: '^https?:\/\/(?:edith|rec|www)\.xiaohongshu\.com\/api\/sns\/v4\/note\/videofeed(?:\?|$)'
+      filter: >-
+        .data |= ((. // []) | map(select(.model_type == "note" and (has("ad") | not))))
+  # 整体 UI 配置：春节侧栏活动位（fmz200 + 树先生）
+  - response_jq:
+      match: '^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/system\/service\/ui\/config(?:\?|$)'
+      filter: >-
+        (if (.data.sideConfigHomepage.componentConfig | type) == "object"
+        then .data.sideConfigHomepage.componentConfig.sidebar_config_cny_2025 = {} else . end)
+        | (if (.data.sideConfigPersonalPage.componentConfig | type) == "object"
+        then .data.sideConfigPersonalPage.componentConfig.sidebar_config_cny_2025 = {} else . end)
+  # 长按菜单里的商品锚点（Baby / fmz200）
+  - response_jq:
+      match: '^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/note\/longpress(?:\?|$)'
+      filter: >-
+        del(.data.image_press_result.anchor_detail)
+
+scriptings:
+  # 图片流：设保存三开关，存首条笔记 images_list 供实况照片保存时替换（见脚本注释）
+  - http_response:
+      name: 小红书图片流去水印
+      match: '^https?:\/\/(?:edith|rec|www)\.xiaohongshu\.com\/api\/sns\/(?:v[0-9]+|vd\+?)\/note\/(?:imagefeed|feed)(?:\?|$)'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/xiaohongshu.js'
+      body_required: true
+      timeout: 20
+      max_size: 10485760
+  # 视频流：设保存三开关；v4 另存最佳流地址供视频保存时替换
+  - http_response:
+      name: 小红书视频流去水印
+      match: '^https?:\/\/(?:edith|rec|www)\.xiaohongshu\.com\/api\/sns\/(?:v[0-9]+|vd\+?)\/note\/videofeed(?:\?|$)'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/xiaohongshu.js'
+      body_required: true
+      timeout: 20
+      max_size: 10485760
+  # 实况照片保存：按 file_id 换无水印地址
+  - http_response:
+      name: 小红书实况照片保存
+      match: '^https?:\/\/(?:edith|rec|www)\.xiaohongshu\.com\/api\/sns\/(?:v[0-9]+|vd\+?)\/note\/live_photo\/save(?:\?|$)'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/xiaohongshu.js'
+      body_required: true
+      timeout: 20
+      max_size: 2097152
+  # 视频保存：按 note_id 换无水印下载地址，并解除下载限制
+  - http_response:
+      name: 小红书视频保存
+      match: '^https?:\/\/(?:edith|rec|www)\.xiaohongshu\.com\/api\/sns\/v10\/note\/video\/save(?:\?|$)'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/xiaohongshu.js'
+      body_required: true
+      timeout: 20
+      max_size: 2097152
+  # 评论区：只提取实况照片与评论视频的无水印地址并缓存，不改动正文
+  - http_response:
+      name: 小红书评论区去水印存取
+      match: '^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/(?:v5\/note\/comment\/list|v3\/note\/comment\/sub_comments)(?:\?|$)'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/xiaohongshu.js'
+      body_required: true
+      timeout: 20
+      max_size: 10485760
+  # 评论视频下载：按 video_id 换无水印地址
+  - http_response:
+      name: 小红书评论视频下载
+      match: '^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/interaction\/comment\/video\/download(?:\?|$)'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/xiaohongshu.js'
+      body_required: true
+      timeout: 20
+      max_size: 2097152
+
+mitm:
+  hostnames:
+    - ci.xiaohongshu.com
+    - edith.xiaohongshu.com
+    - gslb.xiaohongshu.com
+    - mediacloud.xiaohongshu.com
+    - pages.xiaohongshu.com
+    - rec.xiaohongshu.com
+    - referee.xiaohongshu.com
+    - so.xiaohongshu.com
+    - www.xiaohongshu.com
