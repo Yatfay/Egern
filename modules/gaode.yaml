@@ -1,0 +1,248 @@
+# 高德地图去广告
+# 合并来源（各取最新）：
+# - fmz200/wool_scripts@2026-11-11（Loon，作者 奶思）：AutoNavi.lpx / AutoNavi.sgmodule / AutoNavi.snippet——规则 14 条、改写 4 条（开屏 init、valueadded、splash_screen_rt、uploadimg gif）
+# - zirawell/R-Store@2026-05-09（Surge/QX，作者 zirawell；脚本原作者 RuCu6，见脚本头 Checkout Source）：amap.sgmodule / amap.conf / amap.list / Res/Scripts/AntiAd/amap.js——规则 9 条、改写 30 余条、脚本 1 个（21.7KB，约 25 个分支）
+# - zirawell/Ad-Cleaner（同作者的新版仓库）：Collection/js/amap.js 与 amap.conf——与 R-Store 对比为旧版（缺 topMixedCard、favorites_info、sports* 等条目），未采用，以 R-Store 为准
+# - I-am-R-E/Functional-Store-Hub 与 leiyiyan/resource：无高德地图模块，未采用
+# - 无原生 .Egern.yaml 高德模块（2026-11-30 GitHub search_code 仅见 kelee.one 的 Amap_remove_ads.lpx 引用，即 fmz200 同款）
+# 冲突处理：
+# - valueadded：Loon reject(404) 与 QX/Surge reject 同意，统一 http://reject/
+# - uploadimg gif：Loon reject(200) 与 Surge map-local 空白 body 同意，Egern 用 http://reject-img/（1px 透明图）更干净
+# - startup/init：Loon reject_dict(200) 与 Surge map-local（置空 JSON + 200 + Content-Type）同意，取 map-local（状态与头都钉死更具体）
+# - new_hotword：独立条目与组合条目（mapapi/hint_text/offline_data|message/notice/list|shield/search/new_hotword）重复，合并为组合条目一条
+# - 我的页面脚本挂载：QX conf 挂 nodefaasv\d?，R-Store 脚本只认 nodefaasv3，Ad-Cleaner 脚本认 nodefaasv*；取 conf 的挂载范围 + R-Store 更全的逻辑
+# - R-Store 模式里的 PCRE 原子组 (?>...) 已改为 ICU 可用的 (?:...)，否则 Egern 下静默失效
+# - 脚本全部按梯子降为 response_jq（固定结构编辑，无分支/状态/存储逻辑），本模块无脚本；
+#   脚本里 search_bff/hotword 与 valueadded/alimama/splash_screen 两个分支上游无挂载（死代码），未移植——开屏由 valueadded 拦截覆盖
+# 剔除：
+# - aboard.apilocate.amap.com（fmz200 单一来源）：落在定位 API host（apilocate.amap.com）上，广告用途未经证实；定位是地图核心功能，fail-open 删掉
+# - restapi.amap.com 未拦截：fmz200 QX snippet 里该行以 ; 注释掉，它是搜索/POI 核心接口
+# - 附近页 nearbyrec_smart 原脚本有 bug：items?.includes(i) 拿对象与字符串比较恒为 false，实际效果是清空全部 modules；
+#   此处按注释意图移植为只留 head/search_hot_words/feed_rec（按模块 name/key/type 字段匹配），真机需确认附近页是否正常
+# - 地点详情页脚本里被注释掉的模块键（anchor、base_info、brand_story、traffic 等）按原样不删
+# - 脚本里被注释掉的足迹 footPrintV2 按原样不删；memberInfo 与 topMixedCard 按 R-Store 删
+# 注意：某些 App 需清除缓存或重装才生效（上游原话）。导航、搜索、路况、地图瓦片等功能接口一律未拦截。
+name: 高德地图去广告
+description: 去除高德地图的开屏、首页信息流、搜索推广、导航页推广与打车/酒店/门票推广；某些 App 需清除缓存或重装才生效。
+author: 奶思, zirawell, RuCu6
+homepage: https://github.com/Yatfay/Egern
+icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/amap.png
+
+rules:
+  - domain_suffix:
+      match: adiu.amap.com
+      policy: REJECT
+  - domain:
+      match: apiinit.amap.com
+      policy: REJECT
+  - domain:
+      match: icloud-amap.com
+      policy: REJECT
+  - domain:
+      match: logs.amap.com
+      policy: REJECT
+  - domain_suffix:
+      match: dualstack-logs.amap.com
+      policy: REJECT
+  - domain_suffix:
+      match: logs.amap.com
+      policy: REJECT
+  - domain_suffix:
+      match: optimus-ads.amap.com
+      policy: REJECT
+  - domain_suffix:
+      match: page.amap.com
+      policy: REJECT
+  - domain:
+      match: optimus-ads.amap.com.w.alikunlun.com
+      policy: REJECT
+  - domain_suffix:
+      match: shouji.sougou.com
+      policy: REJECT
+  - domain_suffix:
+      match: u51.me
+      policy: REJECT
+  - domain:
+      match: amap-aos-info-nogw.amap.com
+      policy: REJECT
+  - domain:
+      match: free-aos-cdn-image.amap.com
+      policy: REJECT
+  - domain_keyword:
+      match: ads.amap.com
+      policy: REJECT
+
+url_rewrites:
+  # 开屏广告（阿里妈妈）
+  - match: '^https?:\/\/amap-aos-info-nogw\.amap\.com\/ws\/aos\/alimama\/splash_screen_rt'
+    location: http://reject/
+  # 增值推广（含开屏）
+  - match: '^https?:\/\/m\d\.amap\.com\/ws\/valueadded\/'
+    location: http://reject/
+  # 广告图片
+  - match: '^https?:\/\/optimus-ads\.amap\.com\/uploadimg\/[a-zA-Z0-9]+\.gif'
+    location: http://reject-img/
+
+body_rewrites:
+  # 导航选择路线页（公交卡路里、左上角动图）
+  - response_jq:
+      match: '^https?:\/\/m\d\.amap\.com\/ws\/aos\/perception\/publicTravel\/beforeNavi\?'
+      filter: 'if (.data?.common_data?.bus_plan_bottom_event?.data | type) == "array" then .data.common_data.bus_plan_bottom_event.data = [] else . end | if (.data?.common_data?.bus_plan_segment_event?.data | type) == "array" then .data.common_data.bus_plan_segment_event.data = [] else . end | if (.data?.front_end?.assistant | type) == "array" then .data.front_end.assistant = [] else . end'
+  # 公交列表页（顶部横图、推广打车）
+  - response_jq:
+      match: '^https?:\/\/m\d\.amap\.com\/ws\/bus\/plan\/integrate\?'
+      filter: 'if (.data?.banner_lists?.data | type) == "array" then .data.banner_lists.data = [] else . end | if (.data?.banner_lists?.tips | type) == "array" then .data.banner_lists.tips = [] else . end | if (.data?.mixed_plans?.data?.taxiPlans | type) == "array" then .data.mixed_plans.data.taxiPlans = [] else . end'
+  # 酒店/门票页（横幅推广、悬浮窗、高德建议）
+  - response_jq:
+      match: '^https?:\/\/m\d\.amap\.com\/ws\/c3frontend\/af-hotel\/page\/main\?'
+      filter: 'del(.data.modules.CouponPortalCard, .data.modules.CouponWidget, .data.modules.recommended_list, .data.modules.user_filter_card.data.banner, .data.modules.user_filter_card.data.bannerList, .data.modules.user_filter_card.data.service_data, .data.modules.user_filter_card.data.sug_items_data, .data.modules.user_filter_card.data.search_button_data.rightbgText)'
+  # 步行导航结束页推广卡片
+  - response_jq:
+      match: '^https?:\/\/m\d\.amap\.com\/ws\/c3frontend\/af-launch\/page\/main\?'
+      filter: 'if .data?.modules?.C1EndNaviEngine?.data then .data.modules.C1EndNaviEngine.data = {} else . end'
+  # 路线规划页（带 schema 的推广卡片）
+  - response_jq:
+      match: '^https?:\/\/m\d\.amap\.com\/ws\/faas\/amap-navigation\/card-service-plan-home'
+      filter: 'if (.data?.children | type) == "array" then .data.children |= map(select((type == "object" and has("schema")) | not)) else . end'
+  # 首页底部卡片（只留继续导航/常去地点/登录卡，车辆位置）
+  - response_jq:
+      match: '^https?:\/\/m\d\.amap\.com\/ws\/faas\/amap-navigation\/main-page'
+      filter: 'if (.data?.cardList | type) == "array" then .data.cardList |= map(select(.dataKey as $k | ["ContinueNavigationCard", "FrequentLocation", "LoginCard"] | index($k) | . != null)) else . end | if (.data?.mapBizList | type) == "array" then .data.mapBizList |= map(select(.dataKey == "FindCarVirtualCard")) else . end'
+  # 导航详情页（语音广告、音乐底栏、助手皮肤）
+  - response_jq:
+      match: '^https?:\/\/m\d\.amap\.com\/ws\/perception\/drive\/routeInfo'
+      filter: 'if (.data?.tbt?.event | type) == "array" then .data.tbt.event |= map(select((.dynamic_id_s // "") | test("ads-[0-9]+") | not)) else . end | if (.data?.front_end?.guide_tips | type) == "array" then .data.front_end.guide_tips |= map(select(.biz_type != "music")) else . end | if .data?.front_end?.assistant then del(.data.front_end.assistant) else . end | if (.data?.front_end?.download | type) == "array" then .data.front_end.download |= map(select((.dynamic_id_s // "") | test("ads-[0-9]+") | not)) else . end'
+  # 路线规划页（悬浮动图、语音广告）
+  - response_jq:
+      match: '^https?:\/\/m\d\.amap\.com\/ws\/perception\/drive\/routePlan'
+      filter: 'del(.data.front_end.assistant, .data.front_end.global_guide_data, .data.front_end.route_search, .data.front_end.start_button_tips) | if (.data?.tbt?.event | type) == "array" then .data.tbt.event |= map(select((.dynamic_id_s // "") | test("ads-[0-9]+") | not)) else . end | if (.data?.front_end?.download | type) == "array" then .data.front_end.download |= map(select((.dynamic_id_s // "") | test("ads-[0-9]+") | not)) else . end'
+  # 打车页（营销皮肤）
+  - response_jq:
+      match: '^https?:\/\/m\d-zb\.amap\.com\/ws\/boss\/car\/order\/content_info'
+      filter: 'if (.data?.lubanData?.skin?.dataList | type) == "array" then .data.lubanData.skin.dataList = [] else . end'
+  # 打车页（横幅/轮播/皮肤/提示）
+  - response_jq:
+      match: '^https?:\/\/m\d-zb\.amap\.com\/ws\/boss\/order_web\/friendly_information'
+      filter: 'del(.data["105"].banners, .data["105"].carouselTips, .data["105"].integratedBanners, .data["105"].integratedTips, .data["105"].skins, .data["105"].skinAndTips, .data["105"].tips)'
+  # 打车推广资源（优惠套餐/横幅/弹窗/通知）
+  - response_jq:
+      match: '^https?:\/\/m\d-zb\.amap\.com\/ws\/promotion-web\/resource(\/home)?\?'
+      filter: 'del(.data.alpha, .data.banner, .data.bravo, .data.bubble, .data.charlie, .data.icon, .data.other, .data.popup, .data.push, .data.tips)'
+  # 打车订单页弹窗
+  - response_jq:
+      match: '^https?:\/\/m\d-zb\.amap\.com\/ws\/sharedtrip\/taxi\/order_detail_car_tips\?'
+      filter: 'del(.data.carTips.data.popupInfo)'
+  # 我的页面（只留我的订单卡）
+  - response_jq:
+      match: '^https?:\/\/m\d\.amap\.com\/ws\/shield\/dsp\/profile\/index\/nodefaasv\d\?'
+      filter: 'if (.data?.cardList | type) == "array" then .data.cardList |= map(select(.dataKey == "MyOrderCard")) else . end | del(.data.tipData, .data.memberInfo, .data.topMixedCard)'
+  # 整体图层开关（开屏/热词/打车/酒店等推广图层置空）
+  - response_jq:
+      match: '^https?:\/\/m\d\.amap\.com\/ws\/shield\/frogserver\/aocs\/updatable\/1\?'
+      filter: 'if (.data | type) == "object" then .data |= with_entries(if ([.key] | inside(["Naviendpage_Searchwords", "SplashScreenControl", "TipsTaxiButton", "amapCoin", "favorites_info", "feedback_banner", "footprint", "his_input_tip", "home_business_position_config", "hotel_activity", "hotel_fillin_opt", "hotel_loop", "hotel_tipsicon", "hotsaleConfig", "landing_page_info", "map_weather_switch", "maplayers", "navi_end", "nearby_business_popup", "nearby_map_entry_guide", "nearby_map_pull_down_guide", "operation_layer", "poi_rec", "preword", "route_banner", "routeresult_banner", "search_homepage", "search_keyword", "search_moni", "search_perf", "search_poi_recommend", "search_service_adcode", "search_word", "sportsGroupConfig", "sportsHealthConfig", "sportsHomeConfig", "sportsRouteConfig", "sportsTaskConfig", "sports_walk", "small_biz_b2b_kb", "small_biz_case", "small_biz_fun", "small_biz_index", "small_biz_news", "splashscreen", "splashview_config", "sur_bar", "taxi_activity", "testflight_adiu", "tf_remind", "tips_bar_black_list", "vip"])) then .value = {"status": 1, "version": "", "value": ""} else . end) else . end'
+  # 搜索优惠券信息
+  - response_jq:
+      match: '^https?:\/\/m\d\.amap\.com\/ws\/shield\/search\/common\/coupon\/info'
+      filter: 'if .data then .data = {} else . end'
+  # 附近页（只留 head/热词/推荐流模块）
+  - response_jq:
+      match: '^https?:\/\/m\d\.amap\.com\/ws\/shield\/search\/nearbyrec_smart\?'
+      filter: 'if (.data?.modules | type) == "array" then .data.modules |= map(select((.name // .key // .type // "") as $n | ["head", "search_hot_words", "feed_rec"] | index($n) | . != null)) else . end'
+  # 地点详情页（推广/优惠/房产/酒店等 124 个模块）
+  - response_jq:
+      match: '^https?:\/\/m\d\.amap\.com\/ws\/shield\/search\/poi\/detail'
+      filter: 'del(.data.modules["CouponBanner", "adv_compliance_info", "adv_gift", "bigListBizRec", "bottomDescription", "brand_shop_bar", "checkIn", "check_in", "cityCardFeed", "city_discount", "claim", "co_branded_card", "collector_guide", "common_coupon_bar", "common_coupon_card", "comprehensiveEditEntrance", "contributor", "cpt_service_shop", "dayTripList", "discount_commodity", "divergentRecommendModule", "everyOneToSee", "feedback", "first_surround_estate_tab", "horizontalGoodsShelf", "hotPlay", "hot_new_house_estate", "hot_shop", "hotelCoupon", "hotelList", "hotelMustRead", "houseList", "houseOfficeBrandIntroduction", "houseOfficeInfo", "houseOfficeNotice", "houseOfficeService", "house_apart_info", "house_buying_agent", "house_coupon", "house_cp_clues", "house_cpt_coupon", "house_cpt_grab", "house_price", "house_rent_sale_agency", "image_banner", "kaMarketingCampaign", "kaProductMixServiceShelf", "ka_not_enter", "legSameIndustryRecEntrance", "legal_document", "listBizRec_1", "listBizRec_2", "matrix_banner", "merchantSettlement", "membership", "mini_hook_shelf", "movie_info", "multi_page_anchor", "nearbyGoodCar", "nearbyRecommendModule", "nearby_house", "nearby_new_house_estate", "nearby_office_estate", "nearby_old_sell_estate", "nearby_play_rec", "newGuest", "newRelatedRecommends", "new_operation_banner", "newsellhouse", "officerenthouse", "officesellhouse", "official_account", "oldsellhouse", "operation_banner", "operator_card", "packageShelf", "parentBizRec", "parentPoiRecEntrance", "platformCustomerCommonModule", "platformCustomerComplianceInfo", "poiDetailWaterFeed", "poiDetailWaterFeedTitle", "poster_banner", "portal_entrance", "quickLink", "relatedRecommends", "renthouse", "rentsaleagencyv2", "rentsaleagencyv3", "rentsalehouse", "residentialOwners", "reviews", "sameIndustryRecommendModule", "sameIndustry2RecommendModule", "scenic_coupon", "scenic_filter", "scenic_lifeservices", "scenic_mustplay", "scenic_play_guide", "scenic_recommend", "scenic_voice", "searchPlaMap", "second_surround_estate_tab", "service_shop", "smallListBizRec", "smallOrListBizRec", "surroundHouseTab", "surroundOldSellHouse", "surroundRentHouse", "surround_facility", "surround_facility_new", "surround_house_tab", "surround_oldsellhouse", "surround_renthouse", "surround_rentoffice", "surround_selloffice", "thirdparty_info", "travelGuideRec", "uploadBar", "upload_bar", "verification", "waistRecEntrance", "waterFallFeed", "waterFallFeedTitle"])'
+  # 详情页顶部优惠横幅
+  - response_jq:
+      match: '^https?:\/\/m\d\.amap\.com\/ws\/shield\/search_business\/process\/marketingOperationStructured\?'
+      filter: 'del(.data.tipsOperationLocation, .data.resourcePlacement)'
+  # 搜索首页历史记录推广标签
+  - response_jq:
+      match: '^https?:\/\/m\d\.amap\.com\/ws\/shield\/search_poi\/homepage'
+      filter: 'del(.history_tags)'
+  # 搜索结果/详情（房产推广、订酒店、广告卡片）
+  - response_jq:
+      match: '^https?:\/\/m\d\.amap\.com\/ws\/shield\/search_poi\/(?:search\/sp|mps)'
+      filter: 'if .data?.list_data then if (.data.list_data.content | type) == "array" and (.data.list_data.content | length) > 0 then .data.list_data.content[0] |= (del(.hookInfo.data.header, .hookInfo.data.house_info) | del(.map_bottom_bar.hotel, .poi.item_info.tips_bottombar_button.hotel, .map.main_point, .tips_operation_info, .bottom.bottombar_button.hotel) | if (.card?.card_id == "SearchCardBrand" and .item_type == "brandAdCard") or (.card?.card_id == "NearbyGroupBuy" and .item_type == "toplist") or (.card?.card_id == "ImageBanner" and .item_type == "ImageBanner") then del(.card) else . end) else . end elif .data?.district?.poi_list then if (.data.district.poi_list | type) == "array" and (.data.district.poi_list | length) > 0 then .data.district.poi_list[0] |= del(.transportation, .feed_rec_tab) else . end elif .data?.modules then (if .data.modules.not_parse_result?.data?.list_data then if (.data.modules.not_parse_result.data.list_data.content | type) == "array" and (.data.modules.not_parse_result.data.list_data.content | length) > 0 then .data.modules.not_parse_result.data.list_data.content[0] |= (del(.hookInfo.data.header, .hookInfo.data.house_info) | del(.map_bottom_bar.hotel, .poi.item_info.tips_bottombar_button.hotel, .map.main_point, .tips_operation_info, .bottom.bottombar_button.hotel) | if (.card?.card_id == "SearchCardBrand" and .item_type == "brandAdCard") or (.card?.card_id == "NearbyGroupBuy" and .item_type == "toplist") or (.card?.card_id == "ImageBanner" and .item_type == "ImageBanner") then del(.card) else . end) else . end else . end) | (if (.data.modules.list_data?.data?.content | type) == "array" then .data.modules.list_data.data.content |= map(select(.item_type as $t | ["brandAdCard", "toplist_al"] | index($t) | not)) else . end) else . end'
+  # 搜索联想（广告/榜单/主题联想）
+  - response_jq:
+      match: '^https?:\/\/m\d\.amap\.com\/ws\/shield\/search_poi\/sug'
+      filter: 'if .tip_list then .tip_list |= map(select((.tip?.datatype_spec != "12") and ((.tip?.result_type // "") as $r | ["ad", "poi_ad", "toplist"] | index($r) | not) and ((.tip?.task_tag // "") as $t | ["ad", "exct_query_sug_merge_theme", "query_sug_merge_theme", "sp"] | index($t) | not))) elif .city_list then .city_list |= map(if (.tip_list | type) == "array" then .tip_list |= map(select((.tip?.datatype_spec != "12") and ((.tip?.result_type // "") as $r | ["ad", "poi_ad"] | index($r) | not))) else . end) else . end'
+  # 搜索页底部窄横幅（优惠券/推广条幅）
+  - response_jq:
+      match: '^https?:\/\/m\d\.amap\.com\/ws\/shield\/search_poi\/tips_operation_location'
+      filter: 'del(.data.coupon, .data.modules.belt, .data.modules.common_float_bar, .data.modules.common_image_banner, .data.modules.coupon_discount_float_bar, .data.modules.coupon_float_bar, .data.modules.discount_coupon, .data.modules.image_cover_bar, .data.modules.mood_coupon_banner, .data.modules.operation_brand, .data.modules.promotion_wrap_card, .data.modules.tips_top_banner)'
+
+map_locals:
+  # 开屏初始化
+  - match: '^https?:\/\/m\d\.amap\.com\/ws\/shield\/dsp\/app\/startup\/init\?'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+  # 导航结束/路线规划推广卡片
+  - match: '^https?:\/\/m\d\.amap\.com\/ws\/faas\/amap-navigation\/card-service-(?:car-end|route-plan)'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+  # 搜索 POI 推广提示
+  - match: '^https?:\/\/m\d\.amap\.com\/ws\/shield\/search_poi\/tips_adv\?'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+  # 横幅列表
+  - match: '^https?:\/\/oss\.amap\.com\/ws\/banner\/lists\/\?'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+  # 首页资源/位置卡/骑行步行结束页
+  - match: '^https?:\/\/m\d\.amap\.com\/ws\/faas\/amap-navigation\/(?:main-page-assets|main-page-location|ridewalk-end-fc)'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+  # 离线提示/消息通知/搜索热词
+  - match: '^https?:\/\/m\d\.amap\.com\/ws\/(?:mapapi\/hint_text\/offline_data|message\/notice\/list|shield\/search\/new_hotword)'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+  # 发现页推荐
+  - match: '^https?:\/\/m\d\.amap\.com\/ws\/shield\/scene\/recommend\?'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+  # 消息盒子
+  - match: '^https?:\/\/sns\.amap\.com\/ws\/msgbox\/pull_mp\?'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+  # 打车页气泡/弹窗
+  - match: '^https?:\/\/m\d-zb\.amap\.com\/ws\/boss\/(?:order\/car\/king_toolbox_car_bubble|tips\/onscene_visual_optimization)'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+
+mitm:
+  hostnames:
+    - amap-aos-info-nogw.amap.com
+    - optimus-ads.amap.com
+    - oss.amap.com
+    - sns.amap.com
+    - m0.amap.com
+    - m1.amap.com
+    - m2.amap.com
+    - m3.amap.com
+    - m4.amap.com
+    - m5.amap.com
+    - m6.amap.com
+    - m7.amap.com
+    - m8.amap.com
+    - m9.amap.com
+    - m0-zb.amap.com
+    - m1-zb.amap.com
+    - m2-zb.amap.com
+    - m3-zb.amap.com
+    - m4-zb.amap.com
+    - m5-zb.amap.com
+    - m6-zb.amap.com
+    - m7-zb.amap.com
+    - m8-zb.amap.com
+    - m9-zb.amap.com
