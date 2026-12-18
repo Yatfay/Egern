@@ -1,6 +1,6 @@
 name: 京东系去广告
 description: 京东、京东金融、京东特价版（京喜）去广告：开屏、首页/我的/订单/物流页推广楼层与弹窗；适配京东 15.9.50+ 新协议（响应体 base64 化）。部分规则需清缓存或重装 App 才生效。各 App 去广告可单独开关，默认全开。
-author: zbsdsb, zirawell, 奶思
+author: zbsdsb, zirawell, 奶思, 树先生
 homepage: https://github.com/Yatfay/Egern
 icon: https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/JD.png
 compat_arguments:
@@ -289,6 +289,13 @@ map_locals:
       Content-Type: text/plain
     body: ''
     disabled: {{{JDJR_OFF}}}
+  # 京东开屏图 m9 域名（ishowshu/qx jd.snippet @2026-12-05，作者 树先生；2026-12-18 上游同步新增）
+  - match: '^https?://m9\.360buyimg\.com/mobilecms/s1125x2436_jfs/'
+    status_code: 200
+    headers:
+      Content-Type: text/plain
+    body: ''
+    disabled: {{{JD_OFF}}}
   # 京东金融广告信息（zirawell @2026-05-09）
   - match: '^https?://ms\.jr\.jd\.com/gw/generic/base/(?:new)?na/m/adInfo'
     status_code: 200
