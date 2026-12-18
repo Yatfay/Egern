@@ -2,6 +2,10 @@
 # 合并来源（各取最新）：
 # - fmz200/wool_scripts@2026-11-11（Loon，作者 奶思）：AutoNavi.lpx / AutoNavi.sgmodule / AutoNavi.snippet——规则 14 条、改写 4 条（开屏 init、valueadded、splash_screen_rt、uploadimg gif）
 # - zirawell/R-Store@2026-05-09（Surge/QX，作者 zirawell；脚本原作者 RuCu6，见脚本头 Checkout Source）：amap.sgmodule / amap.conf / amap.list / Res/Scripts/AntiAd/amap.js——规则 9 条、改写 30 余条、脚本 1 个（21.7KB，约 25 个分支）
+# - ishowshu/qx（树先生）：amap.snippet@2026-12-12 + amap-new.snippet
+#   —— 2026-12-18 同步订单页提示/评价/支付横幅、diversion 推荐、打车广告、
+#   签到推荐、附近好店、AI 推荐、图层推广等未覆盖端点；tradeUnionPortal
+#   为脚本逻辑未移植，amdc 为 UA 条件拦截未纳入（阿里系模块已覆盖闲鱼侧）
 # - zirawell/Ad-Cleaner（同作者的新版仓库）：Collection/js/amap.js 与 amap.conf——与 R-Store 对比为旧版（缺 topMixedCard、favorites_info、sports* 等条目），未采用，以 R-Store 为准
 # - I-am-R-E/Functional-Store-Hub 与 leiyiyan/resource：无高德地图模块，未采用
 # - 无原生 .Egern.yaml 高德模块（2026-11-30 GitHub search_code 仅见 kelee.one 的 Amap_remove_ads.lpx 引用，即 fmz200 同款）
@@ -24,7 +28,7 @@
 # 注意：某些 App 需清除缓存或重装才生效（上游原话）。导航、搜索、路况、地图瓦片等功能接口一律未拦截。
 name: 高德地图去广告
 description: 去除高德地图的开屏、首页信息流、搜索推广、导航页推广与打车/酒店/门票推广；某些 App 需清除缓存或重装才生效。
-author: 奶思, zirawell, RuCu6
+author: 奶思, zirawell, RuCu6, 树先生
 homepage: https://github.com/Yatfay/Egern
 icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/amap.png
 
@@ -173,6 +177,11 @@ body_rewrites:
       match: '^https?:\/\/m\d\.amap\.com\/ws\/shield\/search_poi\/tips_operation_location'
       filter: 'del(.data.coupon, .data.modules.belt, .data.modules.common_float_bar, .data.modules.common_image_banner, .data.modules.coupon_discount_float_bar, .data.modules.coupon_float_bar, .data.modules.discount_coupon, .data.modules.image_cover_bar, .data.modules.mood_coupon_banner, .data.modules.operation_brand, .data.modules.promotion_wrap_card, .data.modules.tips_top_banner)'
 
+  # 首页地图图层推广（ishowshu/qx amap-new.snippet）
+  - response_jq:
+      match: '^https?:\/\/m\d\.amap\.com\/ws\/faas\/amap-navigation\/main-page-aiqs'
+      filter: 'if (.data?.mapBizList | type) == "array" then .data.mapBizList |= map(select(.dataKey as $k | ["UserAssetsVirtualCard", "FootPrintNewCityDialog", "PoiRecommendVirtualCard", "PersonalRecommendVirtualCard"] | index($k) | not)) else . end'
+
 map_locals:
   # 开屏初始化
   - match: '^https?:\/\/m\d\.amap\.com\/ws\/shield\/dsp\/app\/startup\/init\?'
@@ -220,6 +229,62 @@ map_locals:
     headers: {Content-Type: application/json}
     body: '{}'
 
+  # 线路导航火车 tab 推荐（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
+  - match: '^https?:\/\/m\d\.amap\.com\\/ws\\/boss\\/transportation\\/diversion\\/car_train_all_car'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+  # 订单页更多服务提示/评价/反馈提问/支付提示横幅（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
+  - match: '^https?:\/\/m\d-zb\.amap\.com\\/ws\\/boss\\/(?:order\\/car\\/(?:feedback\\/(?:viptips|get_card_questions)|remark\\/satisfactionConf)|pay\\/web\\/paySuccess\\/info\\/request)'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+  # 订单页无忧行广告（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
+  - match: '^https?:\/\/m\d-zb\.amap\.com\\/ws\\/boss\\/order\\/car\\/rights_information'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+  # 导航打车/公交顺风车推荐（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
+  - match: '^https?:\/\/m\d-zb\.amap\\.com\\/ws\\/boss\\/transportation\\/diversion\\/resource\\/(?:driving|bus_only_refresh)'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+  # 打车广告（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
+  - match: '^https?:\/\/m\d-zb\.amap\.com\\/ws\\/fluorite\\/resource'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+  # 导航路线签到推荐（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
+  - match: '^https?:\/\/m\d\.amap\\.com\\/ws\\/aos\\/activity\\/bus\\/sign\\/task'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+  # 订单页目的地附近好店推荐（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
+  - match: '^https?:\/\/m\d\.amap\\.com\\/ws\\/info_bff\\/rankingCard'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+  # 首页产品列表推广（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
+  - match: '^https?:\/\/m\d\.amap\\.com\\/ws\\/aos\\/main\\/page\\/product\\/list\\?'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+  # 公共出行推荐计划（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
+  - match: '^https?:\/\/m\d\.amap\\.com\\/ws\\/aos_public_travel\\/recommend_plan'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+  # AI 推荐（首页/导航附近）（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
+  - match: '^https?:\/\/ai\.amap\\.com\\/v1\\/ai_rec\\/(?:home_qs|nav_start)'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+  # 首页定位路线建议（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
+  - match: '^https?:\/\/render\.amap\.com\\/ws\\/render\\/api\\/data'
+    status_code: 200
+    headers: {Content-Type: application/json}
+    body: '{}'
+
 mitm:
   hostnames:
     - amap-aos-info-nogw.amap.com
@@ -246,3 +311,5 @@ mitm:
     - m7-zb.amap.com
     - m8-zb.amap.com
     - m9-zb.amap.com
+    - ai.amap.com
+    - render.amap.com

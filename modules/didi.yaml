@@ -16,7 +16,10 @@ icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/didi.
 #   与 Map Local（mget、feeds、slow、dynamic/conf、lion、poi 推荐）
 # - 可莉 via BOBOLAOSHIV587/Rules@2026-01-21：JS/DiDi/DiDi.plugin
 #   —— 23 个 IP-CIDR 封堵、gwp/adtrack 域名拦截、usercenter/layout 黑名单版
-# - 怎么肥事 via ZenmoFeiShi/Qx@2026-06-13：Didichuxing.snippet（最新）
+# - 怎么肥事 via ZenmoFeiShi/Qx@2026-12-17：Didichuxing.snippet（最新）
+#   —— 2026-12-18 同步：other/fast、other/slow、activity/mget、dynamic/conf
+#   由整段 reject/Map Local {} 改为字段级 response_jq 净化，保留响应结构
+#   修搜索页报错（上游 2026-12-17 更新）
 #   —— usercenter/layout 最终版、getMulti/getInsActivityV2/watson 气泡拦截、
 #   oversea 布局、manhattan 资产页、新增 IP（139.199.244.6/.7）、top_nav 过滤
 # - iab0x00/ProxyRules（转自怎么肥事、可莉）：DiDiClean.sgmodule —— 印证 jq 写法
@@ -25,7 +28,8 @@ icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/didi.
 #   conf/one、conf/nav/widget、商城网关、开屏图床
 # 无原生 Egern 版本可参考（Functional-Store-Hub、leiyiyan/resource 均无滴滴模块）。
 # 冲突处理（详见 didi.report.md）：
-# - /other/fast：4 源 reject vs 可莉 jq 精确删除——按 fail-closed 取 reject-dict。
+# - /other/fast：旧版取 reject-dict；2026-12-17 上游改为字段级 jq 净化
+#   （整段拦截致搜索页报错），已同步为 response_jq。
 # - /ota/na/yuantu/infoList：Zenmo reject vs 脚本只删顶部横幅——取 jq（更精确）。
 # - /ep/as/toggles：R-Store reject vs 可莉/BOBO jq 关 5 个代驾开关——取 jq。
 # - daijia gateway：3 源 reject vs 可莉 jq 过滤——取 reject-dict（网关响应为广告配置）。
@@ -33,7 +37,8 @@ icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/didi.
 #   钱包只留优惠卡券）；homepage core 导航取并集（保留全部行车服务）。
 # - pSFCHomePage：可莉原过滤 $root 捕获位置有误（tab_list 会被清空），已修正为
 #   先捕获再替换，保留 passenger 标签页。
-# - mget/feeds/slow/dynamic/conf：Map Local {} 与 reject-dict 等效，取 Map Local。
+# - mget/slow/dynamic/conf：旧版 Map Local {}；2026-12-17 上游改为字段级
+#   jq 净化，已同步。feeds 仍 Map Local {}。
 # 放弃的条目：
 # - AND(IP-ASN, 端口, 协议）已转为 Egern and 规则（文档支持 asn/dest_port/protocol）。
 # - 滴滴单车/代驾独立 App（DiDiBike、DiDiDaiJia）不在本模块范围；代驾服务在滴滴
@@ -94,9 +99,6 @@ url_rewrites:
     location: 'http://reject-dict/'
   # 代驾网关（Zenmo、iab0x00、sve1r 一致 reject；可莉 jq 为候补方案，见报告）
   - match: '^https?:\/\/daijia\.kuaidadi\.com(?::443)?\/gateway'
-    location: 'http://reject-dict/'
-  # 首页快配（Zenmo、iab0x00、sve1r、R-Store 一致 reject；可莉 7 处 jq 删除因此失效）
-  - match: '^https?:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d\/other\/fast'
     location: 'http://reject-dict/'
   # 底部打车/代驾推荐、导航小组件（githubdulong，单源）
   - match: '^https?:\/\/conf\.diditaxi\.com\.cn\/one'
@@ -192,21 +194,25 @@ body_rewrites:
   - response_jq:
       match: '^https?:\/\/ut\.xiaojukeji\.com\/ut\/kappa\/api\/owner\/index(\?|$)'
       filter: '.data.banner_items = []'
+  # 首页快配字段级净化（ZenmoFeiShi/Qx 2026-12-17；旧整段 reject 致搜索页报错）
+  - response_jq:
+      match: '^https?:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d\/other\/fast'
+      filter: 'if (type) == "object" then (if (.data | type) == "object" then (if (.data.order_cards | type) == "object" then .data.order_cards |= del(.marketing_card, .super_banner_card, .car_owner_widget_card, .widget_card) else . end) | (if (.data.disorder_cards | type) == "object" then .data.disorder_cards |= del(.communicate_card, .not_login_bottom_bar, .riding_code_card) else . end) | (if (.data.disorder_cards.car_icon.data | type) == "object" then .data.disorder_cards.car_icon.data |= del(.icon_info_new_agreement) else . end) else . end) else . end'
+  # 首页慢配字段级净化（ZenmoFeiShi/Qx 2026-12-17；旧 Map Local {} 已弃）
+  - response_jq:
+      match: '^https?:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d\/other\/slow'
+      filter: 'if (type) == "object" then (if (.data | type) == "object" then (if (.data.order_cards | type) == "object" then .data.order_cards |= del(.new_loss_banner_card) else . end) else . end) else . end'
+  # 活动下发字段级净化（ZenmoFeiShi/Qx 2026-12-17；保留响应结构）
+  - response_jq:
+      match: '^https?:\/\/res\.xiaojukeji\.com\/resapi\/activity\/mget'
+      filter: 'if (type) == "object" then (if (.data | type) == "object" then .data = {} else . end) else . end'
+  # 动态配置字段级净化（ZenmoFeiShi/Qx 2026-12-17；删底栏与打车卡信息）
+  - response_jq:
+      match: '^https?:\/\/conf\.diditaxi\.com\.cn\/dynamic\/conf'
+      filter: 'if (type) == "object" then (if (.data | type) == "object" then (.data |= del(.bottom_bar)) | (if (.data.dache_card_info | type) == "object" then .data.dache_card_info = {} else . end) else . end) else . end'
 map_locals:
-  # 以下接口返回空 JSON（keli Map Local；R-Store 等 reject-dict，等效）
-  - match: '^https?:\/\/res\.xiaojukeji\.com\/resapi\/activity\/mget'
-    status_code: 200
-    headers: {Content-Type: application/json}
-    body: '{}'
+  # 以下接口返回空 JSON（keli Map Local；mget/slow/dynamic 已改字段级 jq，见上）
   - match: '^https?:\/\/ct\.xiaojukeji\.com\/agent\/v\d\/feeds'
-    status_code: 200
-    headers: {Content-Type: application/json}
-    body: '{}'
-  - match: '^https?:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d\/other\/slow'
-    status_code: 200
-    headers: {Content-Type: application/json}
-    body: '{}'
-  - match: '^https?:\/\/conf\.diditaxi\.com\.cn\/dynamic\/conf'
     status_code: 200
     headers: {Content-Type: application/json}
     body: '{}'

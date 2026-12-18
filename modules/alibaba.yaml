@@ -7,7 +7,12 @@
 #     myBlockAds.js、xianyu_ads.js、eleme.js、alipayAdBlock（小程序合集）
 #   - zirawell/R-Store：taobao.sgmodule、goofish.sgmodule、alipay.sgmodule、
 #     taobao.js、goofish.js、eleme.js
-#   - ishowshu/qx：goofish.js（2026-10-24，闲鱼最新最全脚本）
+#   - ishowshu/qx：goofish.js（2026-10-24）+ goofish.snippet（2026-12-10，
+#     2026-12-18 同步未覆盖端点：订单推荐/详情搜索提示/推荐 tab/同城横幅/
+#     消息横幅/搜索榜单/首页图标菜单/订单横幅/下单顺手买）
+#   - zirawell/R-Store alipay.sgmodule@2026-12-11：删除 amdc.alipay.com 与
+#     amdc-sibling.alipay.com.cn 两条 REJECT（已同步删除）；饿了么新增
+#     zconfig.elemecdn.com REJECT（已同步）
 #   - I-am-R-E/Functional-Store-Hub：无上述四款应用的原生 Egern 模块
 #
 # 天猫说明：未找到天猫专属去广告规则；天猫与淘宝共用 mtop 网关
@@ -43,7 +48,7 @@
 
 name: 阿里系去广告
 description: 淘宝 / 天猫 / 支付宝 / 闲鱼去广告与净化；部分规则需清缓存或重装 App 才生效；各 App 去广告可单独开关（默认全开）
-author: 奶思, zirawell, 树先生
+author: 奶思, zirawell, 树先生, 怎么肥事
 homepage: https://github.com/Yatfay/Egern
 icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/taobao.png
 
@@ -223,15 +228,7 @@ rules:
       policy: REJECT
       disabled: {{{ZFB_OFF}}}
   - domain:
-      match: amdc.alipay.com
-      policy: REJECT
-      disabled: {{{ZFB_OFF}}}
-  - domain:
       match: rtms.alipay.com
-      policy: REJECT
-      disabled: {{{ZFB_OFF}}}
-  - domain:
-      match: amdc-sibling.alipay.com.cn
       policy: REJECT
       disabled: {{{ZFB_OFF}}}
   - domain:
@@ -248,6 +245,11 @@ rules:
       disabled: {{{ZFB_OFF}}}
   - domain_keyword:
       match: loggw.alipay.com
+      policy: REJECT
+      disabled: {{{ZFB_OFF}}}
+  # 饿了么配置域（zirawell/R-Store 2026-12-11 新增）
+  - domain:
+      match: zconfig.elemecdn.com
       policy: REJECT
       disabled: {{{ZFB_OFF}}}
   # ---- 支付宝小程序：哈啰出行广告域 ----
@@ -499,6 +501,31 @@ body_rewrites:
         if .data.data.components then
           .data.data.components |= map(select(.key != "fish_home_activity_enter_cardV1"))
         else . end
+  # 搜索框页面榜单：清空（ishowshu/qx goofish.snippet 2026-12-10）
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\.activate\.tablist'
+      disabled: {{{XY_OFF}}}
+      filter: >-
+        if (.data | type) == "object" then .data.tabList = [] else . end
+  # 首页顶部图标菜单：清空（ishowshu/qx goofish.snippet 2026-12-10）
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.widget\.refresh\.get'
+      disabled: {{{XY_OFF}}}
+      filter: >-
+        if (.data | type) == "object" then .data.homeTopList = [] else . end
+  # 订单详情页底部横幅：删 bannerVO 组件（ishowshu/qx 2026-12-10）
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.trade\.full\.info'
+      disabled: {{{XY_OFF}}}
+      filter: >-
+        if (.data.components | type) == "array" then .data.components |= map(select(.render != "bannerVO")) else . end
+  # 下单页顺手买：删权益氛围与 meanTimeBuyVO（ishowshu/qx 2026-12-10）
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.trade\.order\.render\/'
+      disabled: {{{XY_OFF}}}
+      filter: >-
+        del(.data.bottomBarVO.benefitPointAtmosphere)
+        | if (.data.components | type) == "array" then .data.components |= map(select(.render != "meanTimeBuyVO")) else . end
   # ================= 支付宝小程序 =================
   # 饿了么小程序首页：删除悬浮模板
   - response_jq:
@@ -638,6 +665,41 @@ map_locals:
     body: '{}'
     disabled: {{{XY_OFF}}}
   - match: '^https?:\/\/h5\.m\.goofish\.com\/wow\/moyu\/moyu-project\/idle-xy-seller-home\/pages\/dress-pop'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+    disabled: {{{XY_OFF}}}
+  # 订单详情页商品横幅推荐（ishowshu/qx goofish.snippet 2026-12-10，reject-dict 等效）
+  - match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.idle\.trade\.item\.recommend\.render'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+    disabled: {{{XY_OFF}}}
+  # 商品详情页顶部搜索框提示词（ishowshu/qx goofish.snippet 2026-12-10，reject-dict 等效）
+  - match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.detailpage\.search\.shade\\/'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+    disabled: {{{XY_OFF}}}
+  # 商品详情页底部导航栏推荐（ishowshu/qx goofish.snippet 2026-12-10，reject-dict 等效）
+  - match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.item\.recommend\.tab'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+    disabled: {{{XY_OFF}}}
+  # 同城页顶部横幅和菜单按钮（ishowshu/qx goofish.snippet 2026-12-10，reject-dict 等效）
+  - match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.local\.home\.top'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+    disabled: {{{XY_OFF}}}
+  # 消息页面顶部横幅（ishowshu/qx goofish.snippet 2026-12-10，reject-dict 等效）
+  - match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemessage\.user\.query\.top\.resource'
     status_code: 200
     headers:
       Content-Type: application/json
