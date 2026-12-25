@@ -1,0 +1,54 @@
+# 拼多多打卡（自动获取 CK）— Egern 模块
+# 来源：Quantumult X 片段 ZenmoFeiShi/Qx pdddk.snippet v1.2.0（2026-12-21）
+#   https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/docs/qx/pdddk.snippet?v=1.2.0
+# 转换：script-request-header -> http_request 抓 CK 存 ctx.storage；
+#       task_local 18 8 * * * -> schedule 每日 08:18 打卡 + 消费券点亮；
+#       脚本改写为 Egern 原生 export default async (ctx)，见同目录 pinduoduo-checkin.js。
+# 使用：Egern 文档 scriptings 的 script_url 必填且无内嵌脚本字段，脚本需单独托管。
+#       脚本托管于 Yatfay/Egern scripts/pinduoduo-checkin.js，SCRIPT_URL 默认即其 raw 直链。
+# 生效条件：启用模块后打开拼多多 App 浏览，收到「CK 获取成功」通知即捕获完成；
+#       此后每日 08:18 自动打卡。需 MITM 解密下方三个域名（证书需已信任）。
+
+name: "拼多多打卡（自动获取 CK）"
+description: "打开拼多多自动捕获登录凭证，每日 08:18 自动打卡并点亮消费券。启用后打开拼多多 App 收到 CK 获取成功通知即完成捕获，需 MITM 三个拼多多域名。"
+author: "TG@ZenMoFiShi"
+homepage: "https://github.com/ZenmoFeiShi/Qx"
+icon: "checkmark.seal.fill"
+
+compat_arguments:
+  SCRIPT_URL: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/pinduoduo-checkin.js"
+
+scriptings:
+  # 抓 CK：m.pinduoduo.net 请求头（来源 snippet 第 1 条）
+  - http_request:
+      name: "拼多多打卡-抓CK-m"
+      match: "^https://m\\.pinduoduo\\.net/"
+      script_url: "{{{SCRIPT_URL}}}"
+      timeout: 10
+
+  # 抓 CK：api.pinduoduo.com/api/ 请求头（来源 snippet 第 2 条）
+  - http_request:
+      name: "拼多多打卡-抓CK-api"
+      match: "^https://api\\.pinduoduo\\.com/api/"
+      script_url: "{{{SCRIPT_URL}}}"
+      timeout: 10
+
+  # 抓 CK：mobile.yangkeduo.com 请求头（来源 snippet 第 3 条）
+  - http_request:
+      name: "拼多多打卡-抓CK-mobile"
+      match: "^https://mobile\\.yangkeduo\\.com/"
+      script_url: "{{{SCRIPT_URL}}}"
+      timeout: 10
+
+  # 定时打卡：来源 task_local 每日 08:18；点亮流程含最长约 55 秒等待，timeout 放宽
+  - schedule:
+      name: "拼多多打卡"
+      cron: "18 8 * * *"
+      script_url: "{{{SCRIPT_URL}}}"
+      timeout: 300
+
+mitm:
+  hostnames:
+    - "m.pinduoduo.net"
+    - "api.pinduoduo.com"
+    - "mobile.yangkeduo.com"
