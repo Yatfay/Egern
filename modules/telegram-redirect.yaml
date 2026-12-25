@@ -1,0 +1,41 @@
+# Telegram 跳转单模块 (环境变量可选客户端)
+# 来源借鉴: IBL3ND/module Telegram.yaml + TgRedirect.js (author panda𝕏) env_schema 客户端清单与 scheme 映射;
+# 新增 Reza, 保留 ?start= 透传, 特殊路径放行。Loon 对照: [Argument] select -> Egern env_schema options Picker。
+# compat_arguments.SCRIPT_URL 默认指向仓库脚本 raw 直链, 引用模块时可覆盖。
+
+name: Telegram 跳转
+description: 将 t.me 链接重定向到环境变量中选择的 Telegram 客户端,邀请/贴纸/分享走对应 deeplink,其他特殊路径原样打开。需开启 MITM 并信任证书,在模块环境变量里选择客户端。
+author: panda𝕏
+homepage: https://github.com/IBL3ND/module
+icon: paperplane.fill
+
+compat_arguments:
+  SCRIPT_URL: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/telegram-redirect.js"
+
+env_schema:
+  CLIENT:
+    name: Telegram 客户端
+    description: 选择要跳转到的 Telegram 客户端
+    default_value: Telegram
+    options:
+      - Telegram
+      - Swiftgram
+      - Turrit
+      - Reza
+      - Regram
+      - Nagram
+      - iMe
+      - Nicegram
+      - Lingogram
+
+scriptings:
+  - http_request:
+      name: Telegram 链接重定向
+      match: '^https?://(t\.me|telegram\.me)/.+'
+      script_url: "{{{SCRIPT_URL}}}"
+      timeout: 10
+
+mitm:
+  hostnames:
+    - t.me
+    - telegram.me
