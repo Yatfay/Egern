@@ -7,7 +7,7 @@ name: Telegram 跳转
 description: 将 t.me 链接重定向到环境变量中选择的 Telegram 客户端,邀请/贴纸/分享走对应 deeplink,其他特殊路径原样打开。需开启 MITM 并信任证书,在模块环境变量里选择客户端。
 author: panda𝕏
 homepage: https://github.com/IBL3ND/module
-icon: paperplane.fill
+icon: "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/86/65/85/866585fb-bc8a-cdfd-df18-759409d68938/Telegram-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg"
 
 compat_arguments:
   SCRIPT_URL: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/telegram-redirect.js"

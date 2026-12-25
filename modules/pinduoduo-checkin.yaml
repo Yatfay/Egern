@@ -13,7 +13,7 @@ name: "拼多多打卡（自动获取 CK）"
 description: "打开拼多多自动捕获登录凭证，每日 08:18 自动打卡并点亮消费券。启用后打开拼多多 App 收到 CK 获取成功通知即完成捕获，需 MITM 三个拼多多域名。"
 author: "TG@ZenMoFiShi"
 homepage: "https://github.com/ZenmoFeiShi/Qx"
-icon: "checkmark.seal.fill"
+icon: "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/eb/2a/b4/eb2ab478-e2b2-4c85-a238-47cacea5ff80/AppIcon-0-0-1x_U007emarketing-0-8-0-0-85-220.png/512x512bb.jpg"
 
 compat_arguments:
   SCRIPT_URL: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/pinduoduo-checkin.js"
