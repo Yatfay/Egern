@@ -678,7 +678,7 @@ map_locals:
     body: '{}'
     disabled: {{{XY_OFF}}}
   # 商品详情页顶部搜索框提示词（ishowshu/qx goofish.snippet 2026-12-10，reject-dict 等效）
-  - match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.detailpage\.search\.shade\\/'
+  - match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.detailpage\.search\.shade\/'
     status_code: 200
     headers:
       Content-Type: application/json
