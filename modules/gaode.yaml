@@ -230,57 +230,57 @@ map_locals:
     body: '{}'
 
   # 线路导航火车 tab 推荐（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
-  - match: '^https?:\/\/m\d\.amap\.com\\/ws\\/boss\\/transportation\\/diversion\\/car_train_all_car'
+  - match: '^https?:\/\/m\d\.amap\.com\/ws\/boss\/transportation\/diversion\/car_train_all_car'
     status_code: 200
     headers: {Content-Type: application/json}
     body: '{}'
   # 订单页更多服务提示/评价/反馈提问/支付提示横幅（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
-  - match: '^https?:\/\/m\d-zb\.amap\.com\\/ws\\/boss\\/(?:order\\/car\\/(?:feedback\\/(?:viptips|get_card_questions)|remark\\/satisfactionConf)|pay\\/web\\/paySuccess\\/info\\/request)'
+  - match: '^https?:\/\/m\d-zb\.amap\.com\/ws\/boss\/(?:order\/car\/(?:feedback\/(?:viptips|get_card_questions)|remark\/satisfactionConf)|pay\/web\/paySuccess\/info\/request)'
     status_code: 200
     headers: {Content-Type: application/json}
     body: '{}'
   # 订单页无忧行广告（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
-  - match: '^https?:\/\/m\d-zb\.amap\.com\\/ws\\/boss\\/order\\/car\\/rights_information'
+  - match: '^https?:\/\/m\d-zb\.amap\.com\/ws\/boss\/order\/car\/rights_information'
     status_code: 200
     headers: {Content-Type: application/json}
     body: '{}'
   # 导航打车/公交顺风车推荐（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
-  - match: '^https?:\/\/m\d-zb\.amap\\.com\\/ws\\/boss\\/transportation\\/diversion\\/resource\\/(?:driving|bus_only_refresh)'
+  - match: '^https?:\/\/m\d-zb\.amap\.com\/ws\/boss\/transportation\/diversion\/resource\/(?:driving|bus_only_refresh)'
     status_code: 200
     headers: {Content-Type: application/json}
     body: '{}'
   # 打车广告（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
-  - match: '^https?:\/\/m\d-zb\.amap\.com\\/ws\\/fluorite\\/resource'
+  - match: '^https?:\/\/m\d-zb\.amap\.com\/ws\/fluorite\/resource'
     status_code: 200
     headers: {Content-Type: application/json}
     body: '{}'
   # 导航路线签到推荐（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
-  - match: '^https?:\/\/m\d\.amap\\.com\\/ws\\/aos\\/activity\\/bus\\/sign\\/task'
+  - match: '^https?:\/\/m\d\.amap\.com\/ws\/aos\/activity\/bus\/sign\/task'
     status_code: 200
     headers: {Content-Type: application/json}
     body: '{}'
   # 订单页目的地附近好店推荐（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
-  - match: '^https?:\/\/m\d\.amap\\.com\\/ws\\/info_bff\\/rankingCard'
+  - match: '^https?:\/\/m\d\.amap\.com\/ws\/info_bff\/rankingCard'
     status_code: 200
     headers: {Content-Type: application/json}
     body: '{}'
   # 首页产品列表推广（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
-  - match: '^https?:\/\/m\d\.amap\\.com\\/ws\\/aos\\/main\\/page\\/product\\/list\\?'
+  - match: '^https?:\/\/m\d\.amap\.com\/ws\/aos\/main\/page\/product\/list\?'
     status_code: 200
     headers: {Content-Type: application/json}
     body: '{}'
   # 公共出行推荐计划（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
-  - match: '^https?:\/\/m\d\.amap\\.com\\/ws\\/aos_public_travel\\/recommend_plan'
+  - match: '^https?:\/\/m\d\.amap\.com\/ws\/aos_public_travel\/recommend_plan'
     status_code: 200
     headers: {Content-Type: application/json}
     body: '{}'
   # AI 推荐（首页/导航附近）（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
-  - match: '^https?:\/\/ai\.amap\\.com\\/v1\\/ai_rec\\/(?:home_qs|nav_start)'
+  - match: '^https?:\/\/ai\.amap\.com\/v1\/ai_rec\/(?:home_qs|nav_start)'
     status_code: 200
     headers: {Content-Type: application/json}
     body: '{}'
   # 首页定位路线建议（ishowshu/qx amap/amap-new.snippet 2026-12-12，reject-dict 等效）
-  - match: '^https?:\/\/render\.amap\.com\\/ws\\/render\\/api\\/data'
+  - match: '^https?:\/\/render\.amap\.com\/ws\/render\/api\/data'
     status_code: 200
     headers: {Content-Type: application/json}
     body: '{}'
