@@ -47,6 +47,7 @@ icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/163mu
 # Loon 写法：MY = switch,true,tag=[隐藏底部]漫游标签
 # Egern 对应做法：compat_arguments 用布尔值声明；env_schema 用 options ["true","false"] 生成开关
 compat_arguments:
+  ADS_OFF: false
   MY: true
   DT: false
   FX: true
@@ -59,9 +60,14 @@ compat_arguments:
   HMPR: false
   PRMST: true
   PRCN: true
-  ADS_OFF: false
 
 env_schema:
+  ADS_OFF:
+    name: "关闭去广告"
+    options:
+      - "true"
+      - "false"
+    default_value: "false"
   MY:
     name: "[隐藏底部]漫游标签"
     options:
@@ -134,12 +140,6 @@ env_schema:
       - "true"
       - "false"
     default_value: "true"
-  ADS_OFF:
-    name: "关闭去广告"
-    options:
-      - "true"
-      - "false"
-    default_value: "false"
 
 rules:
   - domain:

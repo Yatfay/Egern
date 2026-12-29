@@ -44,6 +44,7 @@ icon: https://raw.githubusercontent.com/Keywos/rule/main/tv/app/144px/Netease.pn
 # 底部 Tab 开关（true = 隐藏）与自定义名称，默认与 .lpx [Argument] 一致
 # Egern 做法：compat_arguments 用布尔值声明；env_schema 用 options ["true","false"] 生成开关
 compat_arguments:
+  ADS_OFF: false
   FX: false
   MY: true
   DT: false
@@ -81,9 +82,15 @@ compat_arguments:
   PRPRS: true
   PRRSS: true
   LogLevel: "info"
-  ADS_OFF: false
 
 env_schema:
+  ADS_OFF:
+    name: "关闭去广告"
+    description: 开启即关闭全部去广告条目（规则、重写与脚本）
+    options:
+      - "true"
+      - "false"
+    default_value: "false"
   FX:
     name: "[底部 Tab]隐藏发现"
     description: 开启即隐藏该标签
@@ -305,13 +312,6 @@ env_schema:
       - "debug"
       - "all"
     default_value: "info"
-  ADS_OFF:
-    name: "关闭去广告"
-    description: 开启即关闭全部去广告条目（规则、重写与脚本）
-    options:
-      - "true"
-      - "false"
-    default_value: "false"
 
 rules:
   - domain:
