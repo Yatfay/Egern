@@ -29,8 +29,8 @@
 #   ZFB_OFF 关闭支付宝去广告（含支付宝内哈啰出行 / 饿了么小程序条目）
 #   XY_OFF  关闭闲鱼去广告
 # 机制：Egern 模块参数替换（configuration-modules.md “参数替换”）——文件在解析前
-# 对每个 {{{参数名}}} 占位符做全文替换，替换值为 compat_arguments 的值；disabled
-# 是布尔字段，故占位符不加引号，替换后解析为真正的布尔值（文档示例：enabled: {{{FLAG}}}）。
+# 对每个 参数占位符 占位符做全文替换，替换值为 compat_arguments 的值；disabled
+# 是布尔字段，故占位符不加引号，替换后解析为真正的布尔值（文档示例：enabled: FLAG占位符）。
 # disabled 字段见官方文档：rules（configuration-rules.md）、url_rewrites
 # （configuration-url_rewrites.md）、body_rewrites（含 response_jq /
 # response_regex，configuration-body_rewrites.md）；map_locals 无独立文档页，
@@ -90,131 +90,131 @@ rules:
   - domain_suffix:
       match: apoll.m.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: h-adashx.ut.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: w.m.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: re.m.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: agoodm.m.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: ai.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: api.waptest.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: dsp.simba.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: fav.simba.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: m.simba.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: mclick.simba.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: re.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: redirect.simba.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: simba.m.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: srd.simba.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: temai.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: textlink.simba.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: unitacs.m.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: acs4baichuan.m.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: adashbc.ut.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: adash-c.ut.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: adashxgc.ut.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: adashx4yt.m.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: tunion-api.m.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: tns.simba.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: click.mz.simba.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: click.simba.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: click.tz.simba.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: stat.simba.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: m-adash.m.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: adashbc.m.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   - domain_suffix:
       match: ut.taobao.com
       policy: REJECT
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
   # ---- 闲鱼 ----
   - domain_keyword:
       match: iyes.youku.com
@@ -283,10 +283,10 @@ url_rewrites:
   # 开屏类接口按 fail-closed 取 reject（详见 alibaba.report.md）
   - match: '^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.etao\.noah\.query\/.+tao_splash'
     location: http://reject/
-    disabled: {{{{TB_OFF}}}}
+    disabled: {{{TB_OFF}}}
   - match: '^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alimama\.etao\.config\.query\/.+?etao_advertise'
     location: http://reject/
-    disabled: {{{{TB_OFF}}}}
+    disabled: {{{TB_OFF}}}
   # ---- 闲鱼 ----
   - match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.playboy\.recommend\/1\.0'
     location: http://reject/
@@ -325,20 +325,20 @@ url_rewrites:
   # 阿里妈妈 180x180 占位图：map-local 无法表达二进制小图，改用 reject-img
   - match: '^https?:\/\/mdn\.alicdn\.com\/imgextra\/i1\/.*-tps-180-180\.gif$'
     location: http://reject-img/
-    disabled: {{{{TB_OFF}}}}
+    disabled: {{{TB_OFF}}}
 
 body_rewrites:
   # ================= 淘宝 =================
   # 云视频广告：时长归零、资源与缓存清空、响应时间推到 2090 年
   - response_jq:
       match: '^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.cloudvideo\.video\.query'
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
       filter: >-
         .data.duration = "0" | .data.resources = [] | .data.caches = [] | .data.respTimeInMs = "3818332800000"
   # 开屏广告：把 taobao-splash 的投放时间窗推到 2090 年并清空图片/视频
   - response_jq:
       match: '^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.wireless\.home\.splash\.awesome\.get'
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
       filter: >-
         if .data.containers.splash_home_base.base.sections then
           .data.containers.splash_home_base.base.sections |= map(
@@ -359,7 +359,7 @@ body_rewrites:
   # 弹窗模板：清空图片/视频并禁用
   - response_jq:
       match: '^https?:\/\/poplayer\.template\.alibaba\.com\/\w+\.json'
-      disabled: {{{{TB_OFF}}}}
+      disabled: {{{TB_OFF}}}
       filter: >-
         .res.images = [] | .res.videos = [] | .enable = false | .mainRes.images = []
   # ================= 闲鱼 =================
@@ -548,68 +548,68 @@ map_locals:
     headers:
       Content-Type: application/json
     body: '{}'
-    disabled: {{{{TB_OFF}}}}
+    disabled: {{{TB_OFF}}}
   - match: '^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alimusic\.common\.mobileservice\.startinit'
     status_code: 200
     headers:
       Content-Type: application/json
     body: '{}'
-    disabled: {{{{TB_OFF}}}}
+    disabled: {{{TB_OFF}}}
   - match: '^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.o2o\.ad\.gateway\.get'
     status_code: 200
     headers:
       Content-Type: application/json
     body: '{}'
-    disabled: {{{{TB_OFF}}}}
+    disabled: {{{TB_OFF}}}
   - match: '^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.taobao\.idle\.home\.welcome'
     status_code: 200
     headers:
       Content-Type: application/json
     body: '{}'
-    disabled: {{{{TB_OFF}}}}
+    disabled: {{{TB_OFF}}}
   - match: '^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.trip\.activity\.querytmsresources'
     status_code: 200
     headers:
       Content-Type: application/json
     body: '{}'
-    disabled: {{{{TB_OFF}}}}
+    disabled: {{{TB_OFF}}}
   - match: '^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.film\.mtopadvertiseapi\.queryadvertise'
     status_code: 200
     headers:
       Content-Type: application/json
     body: '{}'
-    disabled: {{{{TB_OFF}}}}
+    disabled: {{{TB_OFF}}}
   - match: '^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.(volvo\.secondfloor\.getconfig|wireless\.home\.newface\.awesome\.get)'
     status_code: 200
     headers:
       Content-Type: application/json
     body: '{}'
-    disabled: {{{{TB_OFF}}}}
+    disabled: {{{TB_OFF}}}
   - match: '^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\.life\.(popup|aristotle)\.get'
     status_code: 200
     headers:
       Content-Type: application/json
     body: '{}'
-    disabled: {{{{TB_OFF}}}}
+    disabled: {{{TB_OFF}}}
   - match: '^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.cainiao\.adx\.flyad\.getad'
     status_code: 200
     headers:
       Content-Type: application/json
     body: '{}'
-    disabled: {{{{TB_OFF}}}}
+    disabled: {{{TB_OFF}}}
   - match: '^https?:\/\/heic\.alicdn\.com\/imgextra\/i\d\/\d*\/?[\w!]+-\d-(octopus|tps-1125-1602|tps-1080-1920)\.(jp|pn)g_(1\d{3}|9\d{2})x(1\d{3}|9\d{2})q[59]0'
     status_code: 200
     headers:
       Content-Type: application/json
     body: '{}'
-    disabled: {{{{TB_OFF}}}}
+    disabled: {{{TB_OFF}}}
   # 飞猪（阿里旅行，淘宝内嵌）：开屏资源与预测接口
   - match: '^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.screen\.(allresource|predict)'
     status_code: 200
     headers:
       Content-Type: application/json
     body: '{}'
-    disabled: {{{{TB_OFF}}}}
+    disabled: {{{TB_OFF}}}
   # ================= 闲鱼 =================
   - match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.item\.buy\.feeds'
     status_code: 200
