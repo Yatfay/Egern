@@ -1,0 +1,39 @@
+# 京东金融去广告（2026-12-29 由合集模块 jd.yaml 拆分单 APP 模块；模块启用开关即总开关）
+name: 京东金融去广告
+description: 京东金融去广告与净化；部分规则需清缓存或重装 App 才生效；模块启用开关即总开关。
+author: zbsdsb, zirawell, 奶思, 树先生
+homepage: https://github.com/Yatfay/Egern
+icon: https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8e/41/6c/8e416ce2-73ab-9903-8435-87a113603e5b/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
+url_rewrites:
+  - match: '^https?://ms\.jr\.jd\.com/gw/generic/aladdin/(?:new)?na/m/(?:getLoadingPicture|getPageMutilDataForHomePage|getTopCard|getBottomNavigation)'
+    location: http://reject/
+  # 京东金融第三方广告 SDK（fmz200 @2026-11-11）
+  - match: '^https?://appconf\.mail\.163\.com/mmad/'
+    location: http://reject/
+  - match: '^https?://support\.you\.163\.com/xhr/boot/getBootMedia\.json'
+    location: http://reject/
+
+map_locals:
+  - match: '^https?://m\.360buyimg\.com/mobilecms/s1125x2436_jfs/'
+    status_code: 200
+    headers:
+      Content-Type: text/plain
+    body: ''
+  # 京东开屏图 m9 域名（ishowshu/qx jd.snippet @2026-12-05，作者 树先生；2026-12-18 上游同步新增）
+  - match: '^https?://ms\.jr\.jd\.com/gw/generic/base/(?:new)?na/m/adInfo'
+    status_code: 200
+    headers:
+      Content-Type: text/plain
+    body: ''
+  # 京东金融开屏图列表：返回空 JSON（zirawell @2026-05-09）
+  - match: '^https?://ms\.jr\.jd\.com/gw/generic/app/(?:new)?na/m/getLaunchImageList'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+
+mitm:
+  hostnames:
+    - ms.jr.jd.com
+    - appconf.mail.163.com
+    - support.you.163.com

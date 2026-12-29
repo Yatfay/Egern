@@ -14,7 +14,7 @@ compat_arguments:
   "Telegram客户端": "Telegram"
   "SCRIPT_URL": "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/telegram-redirect.js"
 env_schema:
-  "Telegram客户端":
+  CLIENT:
     name: "Telegram客户端"
     options: ["Telegram", "Swiftgram", "Turrit", "Reza", "Regram", "Nagram", "iMe", "Nicegram", "Lingogram"]
     default_value: "Telegram"

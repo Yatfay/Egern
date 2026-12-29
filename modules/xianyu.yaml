@@ -1,0 +1,319 @@
+# 闲鱼去广告（2026-12-29 由合集模块 alibaba.yaml 拆分单 APP 模块；模块启用开关即总开关）
+# 阿里系去广告
+# ============
+# 淘宝 / 天猫 / 支付宝 / 闲鱼 去广告与净化
+#
+# 来源（合并细节、冲突裁决、舍弃项见同目录 alibaba.report.md）：
+#   - fmz200/wool_scripts：Alibaba.sgmodule、Taobao.sgmodule、XianYu.sgmodule、
+#     myBlockAds.js、xianyu_ads.js、eleme.js、alipayAdBlock（小程序合集）
+#   - zirawell/R-Store：taobao.sgmodule、goofish.sgmodule、alipay.sgmodule、
+#     taobao.js、goofish.js、eleme.js
+#   - ishowshu/qx：goofish.js（2026-10-24）+ goofish.snippet（2026-12-10，
+#     2026-12-18 同步未覆盖端点：订单推荐/详情搜索提示/推荐 tab/同城横幅/
+#     消息横幅/搜索榜单/首页图标菜单/订单横幅/下单顺手买）
+#   - zirawell/R-Store alipay.sgmodule@2026-12-11：删除 amdc.alipay.com 与
+#     amdc-sibling.alipay.com.cn 两条 REJECT（已同步删除）；饿了么新增
+#     zconfig.elemecdn.com REJECT（已同步）
+#   - I-am-R-E/Functional-Store-Hub：无上述四款应用的原生 Egern 模块
+#
+# 天猫说明：未找到天猫专属去广告规则；天猫与淘宝共用 mtop 网关
+# （acs.m.taobao.com / guide-acs.m.taobao.com）与阿里妈妈广告域，
+# 本模块的淘宝规则同样覆盖天猫。
+#
+# 注意：部分规则（开屏、首页信息流）需清缓存或重装 App 才生效；
+# 闲鱼首页过滤较激进（只保留 cardTypeValue == "Item" 的卡片）。
+#
+# 分 App 总开关（2026-11-27 新增）
+# ---------------------------
+# 四个开关，默认均为 false（= 该 App 去广告开启，保持原有行为）：
+#   关闭淘宝脚本 / 关闭天猫脚本 / 关闭支付宝脚本（含支付宝内哈啰出行 / 饿了么小程序条目）/ 关闭闲鱼脚本
+# 机制：Egern 模块参数替换（configuration-modules.md “参数替换”）——文件在解析前
+# 对每个 参数占位符 占位符做全文替换，替换值为 compat_arguments 的值；disabled
+# 是布尔字段，故占位符不加引号，替换后解析为真正的布尔值（文档示例：enabled: FLAG占位符）。
+# disabled 字段见官方文档：rules（configuration-rules.md）、url_rewrites
+# （configuration-url_rewrites.md）、body_rewrites（含 response_jq /
+# response_regex，configuration-body_rewrites.md）；map_locals 无独立文档页，
+# 示例文档只列 match / status_code / headers / body，disabled 是按其余四类
+# 条目统一模式推断的，未经官方文档证实，需真机验证。
+# 为什么开关名和标签是反的：disabled 取“启用”开关的反值；若做成“淘宝去广告”
+# 开关，界面上 ON 反而代表整组停用，会误导。改用“关闭XX脚本”：OFF = 正常
+# 去广告，ON = 该 App 的全部条目停用。本模块无 scripts，无需改动。
+# 注意：
+# - MITM hostnames 是模块级的，开关关不掉：关闭某 App 开关只是让该 App 的
+#   条目停止改写/拦截，MITM 拦截本身仍在，流量原样通过、不做修改。
+# - 天猫与淘宝共享 mtop / 阿里妈妈条目，另有 关闭天猫脚本 管天猫专属条目。
+# - 阿里妈妈 180x180 占位图（mdn.alicdn.com）是淘宝/天猫广告链路的一部分，
+#   归 关闭淘宝脚本；闲鱼、支付宝小程序条目按注释/来源归属划分，不重复、不拆分。
+name: 闲鱼去广告
+description: 闲鱼去广告与净化；部分规则需清缓存或重装 App 才生效；模块启用开关即总开关。
+author: 奶思, zirawell, 树先生, 怎么肥事, 杏九
+homepage: https://github.com/Yatfay/Egern
+icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/goofish.png
+rules:
+  - domain_keyword:
+      match: iyes.youku.com
+      policy: REJECT
+  # 闲鱼 amdc 分发接口：仅当 User-Agent 为闲鱼时拦截（fmz200 XianYu.sgmodule）
+  - and:
+      match:
+        - url_regex:
+            match: '^http://.+\/amdc\/mobileDispatch'
+        - user_agent:
+            match: '*闲鱼*'
+      policy: REJECT
+  # ---- 支付宝：广告与统计域 ----
+url_rewrites:
+  - match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.playboy\.recommend\/1\.0'
+    location: http://reject/
+  - match: '^https?:\/\/h5\.m\.goofish\.com\/app\/idleFish-F2e\/idlefish-pop'
+    location: http://reject/
+  - match: '^https?:\/\/dinamicx\.alibabausercontent\.com\/pub\/fish_home_top_kingkong_new\/'
+    location: http://reject/
+  - match: '^https?:\/\/g\.alicdn\.com\/IdleFish-F2e\/idlefish-workers\/[0-9.]+\/smartLoader'
+    location: http://reject/
+  # ---- 支付宝小程序：哈啰 / 饿了么 ----
+body_rewrites:
+  - response_jq:
+      match: '^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.home\.nextfresh\/'
+      filter: >-
+        del(.data.widgetReturnDO, .data.bannerReturnDO)
+        | if .data then
+            .data.homeTopList = []
+            | if .data.sections then
+                .data.sections |= map(select(
+                  (.data.bizType != "AD" and .data.bizType != "homepage")
+                  and (.template.name != "fish_home_yunying_card_d3"
+                    and .template.name != "idlefish_seafood_market"
+                    and .template.name != "fish_home_chat_room")
+                  and .data.cardTypeValue == "Item"
+                ))
+              else . end
+          else . end
+  # 同城首页：过滤广告卡片
+  - response_jq:
+      match: '^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.local\.home\/'
+      filter: >-
+        if .data.sections then
+          .data.sections |= map(select(.data.bizType != "AD"))
+        else . end
+  # 首页鲸鱼模块：整体移除
+  - response_jq:
+      match: '^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.home\.whale\.modulet\/'
+      filter: >-
+        del(.data.container.sections)
+  # 我的页：只保留第 0、1、3 个模块，清空 ability
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.idle\.user\.page\.my\.adapter\/'
+      filter: >-
+        if .data.container.sections then
+          .data.container.sections |= map(select(.index == "0" or .index == "1" or .index == "3"))
+        else . end
+        | if .data then .data.ability = [] else . end
+  # 鱼塘列表：只保留 circleId 1、2；头部只保留 main / recycle，recycle 的右标清空
+  - response_jq:
+      match: '^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.home\.circle\.list\/1\.0'
+      filter: >-
+        if .data.circleList then
+          .data.circleList |= map(select(.circleId == "1" or .circleId == "2"))
+        else . end
+        | if .data.next.headList then
+            .data.next.headList |= map(select(.bizCode == "main" or .bizCode == "recycle")
+              | if .bizCode == "recycle" then .showInfo.rightTagImage = {} else . end)
+          else . end
+        | if .data.headList then
+            .data.headList |= map(select(.bizCode == "main" or .bizCode == "recycle")
+              | if .bizCode == "recycle" then .showInfo.rightTagImage = {} else . end)
+          else . end
+  # 搜索页：过滤阿里妈妈广告与运营卡片，删除顶部横条与 topList
+  - response_jq:
+      match: '^https?:\/\/g-acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\/'
+      filter: >-
+        if .data.resultList then
+          .data.resultList |= map(select(
+            (.data.item.main.exContent.isAliMaMaAD as $ad | ($ad != true and $ad != "true"))
+            and .data.template.name != "idlefish_search_card_category_select"
+            and .data.template.name != "idlefish_search_spu_market_publish"
+          ))
+        else . end
+        | del(.data.resultPrefixBar)
+        | if .data then .data.topList = [] else . end
+  # 我的鱼塘横幅：清空
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.group\.myself\.banner\/'
+      filter: >-
+        .data.bannerList = []
+  # 玩转推荐 2.0：清空推荐与 next
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.playboy\.recommend\/2\.0'
+      filter: >-
+        .data.recommends = [] | .data.items = [] | .data.next = false
+  # 商品推荐列表：清空
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.item\.recommend\.list\/'
+      filter: >-
+        .data.cardList = []
+  # 附近商品详情入口：清空跳转与名称描述
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.local\.nearby\.itemdetail\.enter\/1\.0'
+      filter: >-
+        .data.targetUrl = "" | .data.trackParams.itemIds = "" | .data.nearbyItemInfoList = []
+        | .data.name = "" | .data.desc = "" | .data.poiName = ""
+  # 消息会话同步：移除 sessionType 25 的会话
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemessage\.session\.sync\/3\.0'
+      filter: >-
+        if .data.sessions then
+          .data.sessions |= map(select(.session.sessionType != "25"))
+        else . end
+  # 关注动态：只保留 cardType 9999，清空副标题
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.fun\.follow\.feed\.list'
+      filter: >-
+        if .data.sections then
+          .data.sections |= map(select(.cardType == 9999)
+            | if .cardData.subText then .cardData.subText = "" else . end)
+        else . end
+  # 常逛鱼塘：清空
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.fun\.follow\.often\.visit'
+      filter: >-
+        .data.sections = []
+  # 鱼塘我的页横幅：清空
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.circle\.myself\.banner\/1\.0'
+      filter: >-
+        .data.bannerList = []
+  # 逛过的鱼塘：清空
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.circle\.visited\/1\.0'
+      filter: >-
+        .data.visitedCircleList = []
+  # 关注推荐：清空解密键与下一页
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.follow\.recommend\.feed\.list'
+      filter: >-
+        .data.needDecryptKeys = [] | .data.nextPage = false | .data.fitRecommendAB = true
+  # 同城信息流组件：移除活动入口卡片
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.local\.flow\.plat\.section'
+      filter: >-
+        if .data.data.components then
+          .data.data.components |= map(select(.key != "fish_home_activity_enter_cardV1"))
+        else . end
+  # 搜索框页面榜单：清空（ishowshu/qx goofish.snippet 2026-12-10）
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\.activate\.tablist'
+      filter: >-
+        if (.data | type) == "object" then .data.tabList = [] else . end
+  # 首页顶部图标菜单：清空（ishowshu/qx goofish.snippet 2026-12-10）
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.widget\.refresh\.get'
+      filter: >-
+        if (.data | type) == "object" then .data.homeTopList = [] else . end
+  # 订单详情页底部横幅：删 bannerVO 组件（ishowshu/qx 2026-12-10）
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.trade\.full\.info'
+      filter: >-
+        if (.data.components | type) == "array" then .data.components |= map(select(.render != "bannerVO")) else . end
+  # 下单页顺手买：删权益氛围与 meanTimeBuyVO（ishowshu/qx 2026-12-10）
+  - response_jq:
+      match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.trade\.order\.render\/'
+      filter: >-
+        del(.data.bottomBarVO.benefitPointAtmosphere)
+        | if (.data.components | type) == "array" then .data.components |= map(select(.render != "meanTimeBuyVO")) else . end
+  # ================= 支付宝小程序 =================
+  # 饿了么小程序首页：删除悬浮模板
+map_locals:
+  - match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.item\.buy\.feeds'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.item\.resell\.recommendorhotcate'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlecommerce\.splash'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.idle\.coin\.nextfresh'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.item\.search\.activate'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\.(discover|shade)'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.live\.home\.ads\.material\.get'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.user\.strategy\.'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.topic\.banner\/'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop\.taobao\.wireless\.home\.xianyu(\.my)?\.awesome\.get'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/h5\.m\.goofish\.com\/wow\/moyu\/moyu-project\/idle-xy-seller-home\/pages\/dress-pop'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  # 订单详情页商品横幅推荐（ishowshu/qx goofish.snippet 2026-12-10，reject-dict 等效）
+  - match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.idle\.trade\.item\.recommend\.render'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  # 商品详情页顶部搜索框提示词（ishowshu/qx goofish.snippet 2026-12-10，reject-dict 等效）
+  - match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.detailpage\.search\.shade\/'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  # 商品详情页底部导航栏推荐（ishowshu/qx goofish.snippet 2026-12-10，reject-dict 等效）
+  - match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.item\.recommend\.tab'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  # 同城页顶部横幅和菜单按钮（ishowshu/qx goofish.snippet 2026-12-10，reject-dict 等效）
+  - match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.local\.home\.top'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  # 消息页面顶部横幅（ishowshu/qx goofish.snippet 2026-12-10，reject-dict 等效）
+  - match: '^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemessage\.user\.query\.top\.resource'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  # ================= 支付宝小程序 =================
+mitm:
+  hostnames:
+    - acs.m.goofish.com
+    - g-acs.m.goofish.com
+    - h5.m.goofish.com
+    - dinamicx.alibabausercontent.com
+    - g.alicdn.com

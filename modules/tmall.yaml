@@ -1,0 +1,78 @@
+# 天猫去广告（2026-12-29 由合集模块 alibaba.yaml 拆分单 APP 模块；模块启用开关即总开关）
+# 阿里系去广告
+# ============
+# 淘宝 / 天猫 / 支付宝 / 闲鱼 去广告与净化
+#
+# 来源（合并细节、冲突裁决、舍弃项见同目录 alibaba.report.md）：
+#   - fmz200/wool_scripts：Alibaba.sgmodule、Taobao.sgmodule、XianYu.sgmodule、
+#     myBlockAds.js、xianyu_ads.js、eleme.js、alipayAdBlock（小程序合集）
+#   - zirawell/R-Store：taobao.sgmodule、goofish.sgmodule、alipay.sgmodule、
+#     taobao.js、goofish.js、eleme.js
+#   - ishowshu/qx：goofish.js（2026-10-24）+ goofish.snippet（2026-12-10，
+#     2026-12-18 同步未覆盖端点：订单推荐/详情搜索提示/推荐 tab/同城横幅/
+#     消息横幅/搜索榜单/首页图标菜单/订单横幅/下单顺手买）
+#   - zirawell/R-Store alipay.sgmodule@2026-12-11：删除 amdc.alipay.com 与
+#     amdc-sibling.alipay.com.cn 两条 REJECT（已同步删除）；饿了么新增
+#     zconfig.elemecdn.com REJECT（已同步）
+#   - I-am-R-E/Functional-Store-Hub：无上述四款应用的原生 Egern 模块
+#
+# 天猫说明：未找到天猫专属去广告规则；天猫与淘宝共用 mtop 网关
+# （acs.m.taobao.com / guide-acs.m.taobao.com）与阿里妈妈广告域，
+# 本模块的淘宝规则同样覆盖天猫。
+#
+# 注意：部分规则（开屏、首页信息流）需清缓存或重装 App 才生效；
+# 闲鱼首页过滤较激进（只保留 cardTypeValue == "Item" 的卡片）。
+#
+# 分 App 总开关（2026-11-27 新增）
+# ---------------------------
+# 四个开关，默认均为 false（= 该 App 去广告开启，保持原有行为）：
+#   关闭淘宝脚本 / 关闭天猫脚本 / 关闭支付宝脚本（含支付宝内哈啰出行 / 饿了么小程序条目）/ 关闭闲鱼脚本
+# 机制：Egern 模块参数替换（configuration-modules.md “参数替换”）——文件在解析前
+# 对每个 参数占位符 占位符做全文替换，替换值为 compat_arguments 的值；disabled
+# 是布尔字段，故占位符不加引号，替换后解析为真正的布尔值（文档示例：enabled: FLAG占位符）。
+# disabled 字段见官方文档：rules（configuration-rules.md）、url_rewrites
+# （configuration-url_rewrites.md）、body_rewrites（含 response_jq /
+# response_regex，configuration-body_rewrites.md）；map_locals 无独立文档页，
+# 示例文档只列 match / status_code / headers / body，disabled 是按其余四类
+# 条目统一模式推断的，未经官方文档证实，需真机验证。
+# 为什么开关名和标签是反的：disabled 取“启用”开关的反值；若做成“淘宝去广告”
+# 开关，界面上 ON 反而代表整组停用，会误导。改用“关闭XX脚本”：OFF = 正常
+# 去广告，ON = 该 App 的全部条目停用。本模块无 scripts，无需改动。
+# 注意：
+# - MITM hostnames 是模块级的，开关关不掉：关闭某 App 开关只是让该 App 的
+#   条目停止改写/拦截，MITM 拦截本身仍在，流量原样通过、不做修改。
+# - 天猫与淘宝共享 mtop / 阿里妈妈条目，另有 关闭天猫脚本 管天猫专属条目。
+# - 阿里妈妈 180x180 占位图（mdn.alicdn.com）是淘宝/天猫广告链路的一部分，
+#   归 关闭淘宝脚本；闲鱼、支付宝小程序条目按注释/来源归属划分，不重复、不拆分。
+name: 天猫去广告
+description: 天猫去广告与净化；部分规则需清缓存或重装 App 才生效；模块启用开关即总开关。
+author: 奶思, zirawell, 树先生, 怎么肥事, 杏九
+homepage: https://github.com/Yatfay/Egern
+icon: https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/15/17/7e/15177e0c-fc52-07f2-4abc-9131b26c93cd/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg
+scriptings:
+  - http_response:
+      name: "天猫AMDC清洗"
+      match: '^http:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch\?.*appkey=12615387'
+      script_url: "https://raw.githubusercontent.com/xingjiu29/Tmall/refs/heads/main/Tmall.js"
+      timeout: 5
+      body_required: true
+      max_size: 10485760
+  - http_request:
+      name: "天猫0ms直截弹窗热搜资源与推荐流"
+      match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.(?:tmall\.(?:fc\.resource\.popplayer\.precheck|recommend\.trade\.rec\.feeds)|fc\.(?:resource\.(?:float\.protocol|data)\.get|touch\.msgbox\.topcard\.get)|tmallx\.search\.(?:searchsign|hq|hotsalelist4xservice))\/'
+      script_url: "https://raw.githubusercontent.com/xingjiu29/Tmall/refs/heads/main/Tmall.js"
+      timeout: 5
+      body_required: true
+      max_size: 10485760
+  - http_response:
+      name: "天猫精简"
+      match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.(?:tmall\.(?:infinity\.gateway\.execute|recommend\.trade\.rec\.feeds)|tmallx\.search\.(?:placeholder|searchsign|hq|hotsalelist4xservice)|fc\.(?:resource\.(?:tacdata|data|float\.protocol)\.get|touch\.msgbox(?:frontfacade\.querymodulesconfig|\.topcard\.get)))\/'
+      script_url: "https://raw.githubusercontent.com/xingjiu29/Tmall/refs/heads/main/Tmall.js"
+      timeout: 15
+      body_required: true
+      max_size: 10485760
+mitm:
+  hostnames:
+    - acs.m.taobao.com
+    - guide-acs.m.taobao.com
+    - trade-acs.m.taobao.com

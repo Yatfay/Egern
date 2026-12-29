@@ -1,0 +1,13 @@
+# 京喜去广告（2026-12-29 由合集模块 jd.yaml 拆分单 APP 模块；模块启用开关即总开关）
+name: 京喜去广告
+description: 京喜去广告与净化；部分规则需清缓存或重装 App 才生效；模块启用开关即总开关。
+author: zbsdsb, zirawell, 奶思, 树先生
+homepage: https://github.com/Yatfay/Egern
+icon: https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/43/00/b2/4300b2e6-8c92-926c-d6a0-81c34f1b154a/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
+url_rewrites:
+  - match: '^https?://api\.m\.jd\.com/client\.action\?functionId=lite_advertising'
+    location: http://reject/
+  # 京东金融首页/开屏（zirawell @2026-05-09，分组覆盖 fmz200 的单条 getLoadingPicture）
+mitm:
+  hostnames:
+    - api.m.jd.com

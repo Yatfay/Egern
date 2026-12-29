@@ -21,7 +21,6 @@
 # 说明：
 # - 仅在合成数据上验证过，未在真机实测；需清除缓存或重装 App 才生效
 # 去广告总开关（关闭网易云音乐脚本，默认 false = 去广告开启）：
-# - 本模块所有 rules / url_rewrites / scriptings 条目都带 disabled: {{{关闭网易云音乐脚本}}}；
 #   Egern 在解析模块前做全文参数替换（configuration-modules.md “Argument Substitution”：
 #   每个 {{{参数名}}} 占位符都会被替换；布尔字段不加引号，文档示例 enabled: {{{FLAG}}}），
 #   替换后 disabled 解析为真布尔值。
@@ -35,7 +34,7 @@
 #   对这些域名做 MITM 拦截，但不再改写/拒绝任何内容，流量原样通过。
 # - 全部开关/填写框归属样板参数 compat_arguments（2026-12-29 整改移除 env_schema，开关在上、填写框在下）；37 个参数只控制脚本内部 Tab/卡片显隐与文字，经 scripting env 由样板参数注入；总开关关闭的是整模块全部条目。
 name: 网易云音乐去广告
-description: 去除广告与推广位，自定义底部/顶部 Tab 与首页卡片；Yu9191 2026-11-25 版；需清除缓存或重装 App 才生效。含总开关「关闭网易云音乐脚本」（默认关闭即去广告开启）。
+description: 去除广告与推广位，自定义底部/顶部 Tab 与首页卡片；Yu9191 2026-11-25 版；需清除缓存或重装 App 才生效。模块启用开关即总开关；子开关在环境变量区。
 author: Yu9191
 homepage: https://github.com/Yu9191/NeteasemusicAd
 icon: https://raw.githubusercontent.com/Keywos/rule/main/tv/app/144px/Netease.png
@@ -44,7 +43,6 @@ icon: https://raw.githubusercontent.com/Keywos/rule/main/tv/app/144px/Netease.pn
 # Egern 做法：compat_arguments 用布尔值声明；样板参数 用 options ["true","false"] 生成开关
 # 2026-12-29 四条硬规则整改：开关/填写框统一归属样板参数 compat_arguments，不使用环境变量 env_schema；总开关「关闭APP名称+脚本」默认 false（关闭即开启去广告），开关在上、填写框在下。
 compat_arguments:
-  "关闭网易云音乐脚本": false
   "[底部 Tab]隐藏发现": false
   "[底部 Tab]隐藏漫游": true
   "[底部 Tab]隐藏笔记": false
@@ -83,141 +81,137 @@ compat_arguments:
   "[关注列表]提示文字": ""
   "[调试]日志级别": "info"
 env_schema:
-  "关闭网易云音乐脚本":
-    name: "关闭网易云音乐脚本"
-    options: ["true", "false"]
-    default_value: "false"
-  "[底部 Tab]隐藏发现":
+  FX:
     name: "[底部 Tab]隐藏发现"
     options: ["true", "false"]
     default_value: "false"
-  "[底部 Tab]隐藏漫游":
+  MY:
     name: "[底部 Tab]隐藏漫游"
     options: ["true", "false"]
     default_value: "true"
-  "[底部 Tab]隐藏笔记":
+  DT:
     name: "[底部 Tab]隐藏笔记"
     options: ["true", "false"]
     default_value: "false"
-  "[底部 Tab]隐藏关注":
+  GZ:
     name: "[底部 Tab]隐藏关注"
     options: ["true", "false"]
     default_value: "true"
-  "[底部 Tab]隐藏搜索":
+  SOU:
     name: "[底部 Tab]隐藏搜索"
     options: ["true", "false"]
     default_value: "true"
-  "[顶部 Tab]显示心动":
+  XD:
     name: "[顶部 Tab]显示心动"
     options: ["true", "false"]
     default_value: "true"
-  "[顶部 Tab]显示音乐":
+  YY:
     name: "[顶部 Tab]显示音乐"
     options: ["true", "false"]
     default_value: "false"
-  "[顶部 Tab]显示播客":
+  BK:
     name: "[顶部 Tab]显示播客"
     options: ["true", "false"]
     default_value: "false"
-  "[顶部 Tab]显示听书":
+  TS:
     name: "[顶部 Tab]显示听书"
     options: ["true", "false"]
     default_value: "false"
-  "[顶部 Tab]显示活动 Tab":
+  HDTAB:
     name: "[顶部 Tab]显示活动 Tab"
     options: ["true", "false"]
     default_value: "false"
-  "[关注列表]显示「没关注你」提示":
+  FOLLOW_TIP:
     name: "[关注列表]显示「没关注你」提示"
     options: ["true", "false"]
     default_value: "true"
-  "[首页]问候语":
+  PRGG:
     name: "[首页]问候语"
     options: ["true", "false"]
     default_value: "false"
-  "[首页]每日推荐":
+  PRDRD:
     name: "[首页]每日推荐"
     options: ["true", "false"]
     default_value: "false"
-  "[首页]推荐歌单":
+  PRSCVPT:
     name: "[首页]推荐歌单"
     options: ["true", "false"]
     default_value: "false"
-  "[首页]最近常听":
+  PRST:
     name: "[首页]最近常听"
     options: ["true", "false"]
     default_value: "false"
-  "[首页]音乐合伙人":
+  HMPR:
     name: "[首页]音乐合伙人"
     options: ["true", "false"]
     default_value: "false"
-  "[首页]雷达歌单":
+  PRRR:
     name: "[首页]雷达歌单"
     options: ["true", "false"]
     default_value: "true"
-  "[首页]排行榜":
+  PRRK:
     name: "[首页]排行榜"
     options: ["true", "false"]
     default_value: "false"
-  "[首页]推荐专属歌单":
+  PRMST:
     name: "[首页]推荐专属歌单"
     options: ["true", "false"]
     default_value: "false"
-  "[首页]你的专属歌单":
+  PRCN:
     name: "[首页]你的专属歌单"
     options: ["true", "false"]
     default_value: "true"
-  "[首页]私房推荐歌曲":
+  PRPRS:
     name: "[首页]私房推荐歌曲"
     options: ["true", "false"]
     default_value: "true"
-  "[首页]红心相似歌曲":
+  PRRSS:
     name: "[首页]红心相似歌曲"
     options: ["true", "false"]
     default_value: "true"
-  "[底部 Tab]首页自定义名称":
+  SY_NAME:
     name: "[底部 Tab]首页自定义名称"
     default_value: ""
-  "[底部 Tab]我的自定义名称":
+  WD_NAME:
     name: "[底部 Tab]我的自定义名称"
     default_value: ""
-  "[底部 Tab]漫游自定义名称":
+  MY_NAME:
     name: "[底部 Tab]漫游自定义名称"
     default_value: ""
-  "[底部 Tab]笔记自定义名称":
+  DT_NAME:
     name: "[底部 Tab]笔记自定义名称"
     default_value: ""
-  "[底部 Tab]发现自定义名称":
+  FX_NAME:
     name: "[底部 Tab]发现自定义名称"
     default_value: ""
-  "[底部 Tab]搜索自定义名称":
+  SOU_NAME:
     name: "[底部 Tab]搜索自定义名称"
     default_value: ""
-  "[顶部 Tab]心动自定义名称":
+  XD_NAME:
     name: "[顶部 Tab]心动自定义名称"
     default_value: ""
-  "[顶部 Tab]推荐自定义名称":
+  TJ_NAME:
     name: "[顶部 Tab]推荐自定义名称"
     default_value: ""
-  "[顶部 Tab]音乐自定义名称":
+  YY_NAME:
     name: "[顶部 Tab]音乐自定义名称"
     default_value: ""
-  "[顶部 Tab]播客自定义名称":
+  BK_NAME:
     name: "[顶部 Tab]播客自定义名称"
     default_value: ""
-  "[顶部 Tab]听书自定义名称":
+  TS_NAME:
     name: "[顶部 Tab]听书自定义名称"
     default_value: ""
-  "[底部 Tab]顺序":
+  BOTTOM_ORDER:
     name: "[底部 Tab]顺序"
     default_value: ""
-  "[顶部 Tab]顺序":
+  TOP_ORDER:
     name: "[顶部 Tab]顺序"
     default_value: ""
-  "[关注列表]提示文字":
+  FOLLOW_TEXT:
     name: "[关注列表]提示文字"
     default_value: ""
-  "[调试]日志级别":
+  LogLevel:
     name: "[调试]日志级别"
     options: ["info", "off", "error", "warn", "debug", "all"]
     default_value: "info"
@@ -225,52 +219,39 @@ rules:
   - domain:
       match: iadmat.nosdn.127.net
       policy: REJECT
-      disabled: {{{关闭网易云音乐脚本}}}
   - domain:
       match: iadmatapk.nosdn.127.net
       policy: REJECT
-      disabled: {{{关闭网易云音乐脚本}}}
   - domain:
       match: iadmusicmat.music.126.net
       policy: REJECT
-      disabled: {{{关闭网易云音乐脚本}}}
   - domain:
       match: iadmusicmatvideo.music.126.net
       policy: REJECT
-      disabled: {{{关闭网易云音乐脚本}}}
 
 url_rewrites:
   # 广告接口
   - match: "^https?://(ipv4|interface\\d?)\\.music\\.163\\.com/x?e?api/ad"
     location: "http://reject-dict/"
-    disabled: {{{关闭网易云音乐脚本}}}
   - match: "^https?://interface\\d?\\.music\\.163\\.com/[wx]?e?api/(?:side-bar/mini-program/music-service/account|delivery/(batch-deliver|deliver)|moment/tab/info/get|yunbei/account/entrance/get)"
     location: "http://reject-dict/"
-    disabled: {{{关闭网易云音乐脚本}}}
   - match: "^https?://music\\.163\\.com/x?eapi/delivery/(batch-deliver|deliver)"
     location: "http://reject-dict/"
-    disabled: {{{关闭网易云音乐脚本}}}
   - match: "^https?://interface\\d?\\.music\\.163\\.com/x?eapi/(?:resource/comments?/musiciansaid|community/friends/fans-group/artist/group/get|user/sub/artist|music/songshare/text/recommend/get|mine/applet/redpoint|resniche/position/play/new/get)"
     location: "http://reject-dict/"
-    disabled: {{{关闭网易云音乐脚本}}}
   - match: "^https?://interface\\d?\\.music\\.163\\.com/[wx]?e?api/search/default"
     location: "http://reject-dict/"
-    disabled: {{{关闭网易云音乐脚本}}}
   - match: "^https?://interface\\d?\\.music\\.163\\.com/[wx]?e?api/(?:search/(chart|rcmd/keyword|specialkeyword)|resource-exposure/|activity/bonus/playpage/time/query)"
     location: "http://reject-dict/"
-    disabled: {{{关闭网易云音乐脚本}}}
   - match: "^https?://interface\\d?\\.music\\.163\\.com/x?eapi/(?:mlivestream/entrance/playpage|link/(position/show/strategy|scene/show)|ios/version|v\\d/content/exposure/comment/banner)"
     location: "http://reject-dict/"
-    disabled: {{{关闭网易云音乐脚本}}}
   - match: "^https?://interface\\d?\\.music\\.163\\.com/store/x?e?api/(webconfig|entryconfig)"
     location: "http://reject-dict/"
-    disabled: {{{关闭网易云音乐脚本}}}
 
 scriptings:
   - http_response:
       name: 网易云音乐去广告
       match: "^https?://((ipv4|interface\\d?)\\.)?music\\.163\\.com/x?e?api/(batch|v\\d/resource/comment/floor/get|v1/user/info|resource/comments/reply/preload|comment/feed/inserted/resources/combined|sp/flow/popup/query|link/home/framework/tab|link/home/framework/top/tab|homepage/block/page|link/page/rcmd/(resource/show|block/resource/multi/refresh)|link/page/discovery/resource/show|link/position/show/resource|user/follow/users/mixed/get|vipactivity/app/cashier/setting/get)"
-      disabled: {{{关闭网易云音乐脚本}}}
       script_url: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/netease-music-yu9191.js"
       body_required: true
       binary_body: true

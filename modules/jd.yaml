@@ -1,222 +1,145 @@
-name: 京东系去广告
-description: 京东、京东金融、京东特价版（京喜）去广告：开屏、首页/我的/订单/物流页推广楼层与弹窗；适配京东 15.9.50+ 新协议（响应体 base64 化）。部分规则需清缓存或重装 App 才生效。各 App 总开关「关闭APP脚本」默认关闭即去广告开启。
+# 京东去广告（2026-12-29 由合集模块 jd.yaml 拆分单 APP 模块；模块启用开关即总开关）
+name: 京东去广告
+description: 京东去广告与净化；部分规则需清缓存或重装 App 才生效；模块启用开关即总开关。
 author: zbsdsb, zirawell, 奶思, 树先生
 homepage: https://github.com/Yatfay/Egern
 icon: https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/JD.png
-# 2026-12-29 四条硬规则整改：开关/填写框统一归属样板参数 compat_arguments，不使用环境变量 env_schema；总开关「关闭APP名称+脚本」默认 false（关闭即开启去广告），开关在上、填写框在下。
-compat_arguments:
-  "关闭京东脚本": false
-  "关闭京东金融脚本": false
-  "关闭京喜脚本": false
-env_schema:
-  "关闭京东脚本":
-    name: "关闭京东脚本"
-    options: ["true", "false"]
-    default_value: "false"
-  "关闭京东金融脚本":
-    name: "关闭京东金融脚本"
-    options: ["true", "false"]
-    default_value: "false"
-  "关闭京喜脚本":
-    name: "关闭京喜脚本"
-    options: ["true", "false"]
-    default_value: "false"
 rules:
   # 京东广告与追踪域名（fmz200 @2026-11-11 + zirawell @2026-05-20 + huangkouping @2026-11-02）
   - domain_suffix:
       match: jzt.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain_suffix:
       match: img-x.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain_suffix:
       match: du.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain_suffix:
       match: c-nfa.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain_suffix:
       match: cm.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain_suffix:
       match: jddebug.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain_suffix:
       match: policy.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain_suffix:
       match: kepler.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain_suffix:
       match: bdsp.x.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain_suffix:
       match: keplerapi.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain_suffix:
       match: mapi.m.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain_suffix:
       match: ad.3.cn
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain_suffix:
       match: jd.c-ptsp.com.cn
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain:
       match: dns.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain:
       match: perf.m.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain:
       match: mars.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain:
       match: ex.m.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain:
       match: mllog.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain:
       match: waapdg.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain:
       match: dsp-x.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain:
       match: xlog.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain:
       match: janapi.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain:
       match: jdqd.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain:
       match: dgstatic.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain:
       match: wqs.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain:
       match: sdkfp.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain:
       match: second-floor-pro.pf.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain:
       match: im-x.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain:
       match: discover.300hu.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - domain:
       match: dlog.jd.com
       policy: REJECT
-      disabled: {{{关闭京东脚本}}}
   - ip_cidr:
       match: 101.124.19.122/32
       policy: REJECT
       no_resolve: true
-      disabled: {{{关闭京东脚本}}}
   - ip_cidr:
       match: 43.160.156.164/32
       policy: REJECT
       no_resolve: true
-      disabled: {{{关闭京东脚本}}}
   - ip_cidr:
       match: 61.170.65.165/32
       policy: REJECT
       no_resolve: true
-      disabled: {{{关闭京东脚本}}}
   - ip_cidr6:
       match: 2402:db40:5100:1011::5/128
       policy: REJECT
       no_resolve: true
-      disabled: {{{关闭京东脚本}}}
 
 url_rewrites:
   # 开屏与广告素材接口：返回空 JSON（huangkouping @2026-11-02；脚本同时兜底）
   - match: '^https?://api\.m\.jd\.(com|hk)/client\.action\?(?:[^&]+&)*functionId=(?:start|queryMaterialAdverts)(?:&|$)'
     location: http://reject-dict/
-    disabled: {{{关闭京东脚本}}}
   # 屏蔽强制更新（zirawell @2026-05-20）
   - match: '^https?://api\.m\.jd\.com/openUpgrade'
     location: http://reject/
-    disabled: {{{关闭京东脚本}}}
   - match: '^https?://api\.m\.jd\.com/api/appPublishUpgrade'
     location: http://reject/
-    disabled: {{{关闭京东脚本}}}
   # 首页/购物车推广素材（zirawell @2026-05-20）
   - match: '^https?://storage\.360buyimg\.com/app\.m\.jd\.com/lottie'
     location: http://reject/
-    disabled: {{{关闭京东脚本}}}
   - match: '^https?://storage\.360buyimg\.com/dynamicConfig/binary'
     location: http://reject/
-    disabled: {{{关闭京东脚本}}}
   - match: '^https?://storage\.360buyimg\.com/occupy-home/'
     location: http://reject/
-    disabled: {{{关闭京东脚本}}}
   - match: '^https?://storage\.360buyimg\.com/xview'
     location: http://reject/
-    disabled: {{{关闭京东脚本}}}
   - match: '^https?://storage\.360buyimg\.com/appcartsoa/client/cart_egg_entry'
     location: http://reject/
-    disabled: {{{关闭京东脚本}}}
   - match: '^https?://img\d+\.360buyimg\.com/jddjadvertise/'
     location: http://reject/
-    disabled: {{{关闭京东脚本}}}
   - match: '^https?://storage\.jd\.com/ti-pythontask/JD/jdt_'
     location: http://reject/
-    disabled: {{{关闭京东脚本}}}
   - match: '^https?://storage\.jd\.com/mpaas2-public/product/\d+/'
     location: http://reject/
-    disabled: {{{关闭京东脚本}}}
   # 京喜（京东特价版）广告接口（zirawell @2025-07-22）
-  - match: '^https?://api\.m\.jd\.com/client\.action\?functionId=lite_advertising'
-    location: http://reject/
-    disabled: {{{关闭京喜脚本}}}
-  # 京东金融首页/开屏（zirawell @2026-05-09，分组覆盖 fmz200 的单条 getLoadingPicture）
-  - match: '^https?://ms\.jr\.jd\.com/gw/generic/aladdin/(?:new)?na/m/(?:getLoadingPicture|getPageMutilDataForHomePage|getTopCard|getBottomNavigation)'
-    location: http://reject/
-    disabled: {{{关闭京东金融脚本}}}
-  # 京东金融第三方广告 SDK（fmz200 @2026-11-11）
-  - match: '^https?://appconf\.mail\.163\.com/mmad/'
-    location: http://reject/
-    disabled: {{{关闭京东金融脚本}}}
-  - match: '^https?://support\.you\.163\.com/xhr/boot/getBootMedia\.json'
-    location: http://reject/
-    disabled: {{{关闭京东金融脚本}}}
-
 map_locals:
   # 广告配置接口：返回空文本 200（zirawell @2026-05-20；QingRex 的 uniformRecommend[06] 已合并为 [067]）
   - match: '^https?://api\.m\.jd\.com/client\.action\?functionId=(?:searchBoxWord|xview2Config|stationPullService|getWidget|widget|hybrid|jdDiscoveryRedPoint|apollo_style|jdaPreDownload|uniformRecommend[067])'
@@ -224,60 +147,29 @@ map_locals:
     headers:
       Content-Type: text/plain
     body: ''
-    disabled: {{{关闭京东脚本}}}
   # 广告交易平台（fmz200 + zirawell 一致）
   - match: '^https?://(?:bdsp-x|dsp-x)\.jd\.com/adx/'
     status_code: 200
     headers:
       Content-Type: text/plain
     body: ''
-    disabled: {{{关闭京东脚本}}}
   # 京东金融开屏图（fmz200 + zirawell 一致）
-  - match: '^https?://m\.360buyimg\.com/mobilecms/s1125x2436_jfs/'
-    status_code: 200
-    headers:
-      Content-Type: text/plain
-    body: ''
-    disabled: {{{关闭京东金融脚本}}}
-  # 京东开屏图 m9 域名（ishowshu/qx jd.snippet @2026-12-05，作者 树先生；2026-12-18 上游同步新增）
   - match: '^https?://m9\.360buyimg\.com/mobilecms/s1125x2436_jfs/'
     status_code: 200
     headers:
       Content-Type: text/plain
     body: ''
-    disabled: {{{关闭京东脚本}}}
   # 京东金融广告信息（zirawell @2026-05-09）
-  - match: '^https?://ms\.jr\.jd\.com/gw/generic/base/(?:new)?na/m/adInfo'
-    status_code: 200
-    headers:
-      Content-Type: text/plain
-    body: ''
-    disabled: {{{关闭京东金融脚本}}}
-  # 京东金融开屏图列表：返回空 JSON（zirawell @2026-05-09）
-  - match: '^https?://ms\.jr\.jd\.com/gw/generic/app/(?:new)?na/m/getLaunchImageList'
-    status_code: 200
-    headers:
-      Content-Type: application/json
-    body: '{}'
-    disabled: {{{关闭京东金融脚本}}}
-
 scriptings:
   - http_response:
       name: 京东去广告
       match: '^https?://api\.m\.jd\.(com|hk)/client\.action'
       script_url: https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/jd.js
-      disabled: {{{关闭京东脚本}}}
       body_required: true
       max_size: 2097152
 
 mitm:
   hostnames:
     - api.m.jd.com
-    - api.m.jd.hk
-    - '*.360buyimg.com'
     - storage.jd.com
-    - ms.jr.jd.com
-    - appconf.mail.163.com
-    - support.you.163.com
-    - bdsp-x.jd.com
     - dsp-x.jd.com

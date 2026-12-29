@@ -1,0 +1,165 @@
+# 支付宝去广告（2026-12-29 由合集模块 alibaba.yaml 拆分单 APP 模块；模块启用开关即总开关）
+# 阿里系去广告
+# ============
+# 淘宝 / 天猫 / 支付宝 / 闲鱼 去广告与净化
+#
+# 来源（合并细节、冲突裁决、舍弃项见同目录 alibaba.report.md）：
+#   - fmz200/wool_scripts：Alibaba.sgmodule、Taobao.sgmodule、XianYu.sgmodule、
+#     myBlockAds.js、xianyu_ads.js、eleme.js、alipayAdBlock（小程序合集）
+#   - zirawell/R-Store：taobao.sgmodule、goofish.sgmodule、alipay.sgmodule、
+#     taobao.js、goofish.js、eleme.js
+#   - ishowshu/qx：goofish.js（2026-10-24）+ goofish.snippet（2026-12-10，
+#     2026-12-18 同步未覆盖端点：订单推荐/详情搜索提示/推荐 tab/同城横幅/
+#     消息横幅/搜索榜单/首页图标菜单/订单横幅/下单顺手买）
+#   - zirawell/R-Store alipay.sgmodule@2026-12-11：删除 amdc.alipay.com 与
+#     amdc-sibling.alipay.com.cn 两条 REJECT（已同步删除）；饿了么新增
+#     zconfig.elemecdn.com REJECT（已同步）
+#   - I-am-R-E/Functional-Store-Hub：无上述四款应用的原生 Egern 模块
+#
+# 天猫说明：未找到天猫专属去广告规则；天猫与淘宝共用 mtop 网关
+# （acs.m.taobao.com / guide-acs.m.taobao.com）与阿里妈妈广告域，
+# 本模块的淘宝规则同样覆盖天猫。
+#
+# 注意：部分规则（开屏、首页信息流）需清缓存或重装 App 才生效；
+# 闲鱼首页过滤较激进（只保留 cardTypeValue == "Item" 的卡片）。
+#
+# 分 App 总开关（2026-11-27 新增）
+# ---------------------------
+# 四个开关，默认均为 false（= 该 App 去广告开启，保持原有行为）：
+#   关闭淘宝脚本 / 关闭天猫脚本 / 关闭支付宝脚本（含支付宝内哈啰出行 / 饿了么小程序条目）/ 关闭闲鱼脚本
+# 机制：Egern 模块参数替换（configuration-modules.md “参数替换”）——文件在解析前
+# 对每个 参数占位符 占位符做全文替换，替换值为 compat_arguments 的值；disabled
+# 是布尔字段，故占位符不加引号，替换后解析为真正的布尔值（文档示例：enabled: FLAG占位符）。
+# disabled 字段见官方文档：rules（configuration-rules.md）、url_rewrites
+# （configuration-url_rewrites.md）、body_rewrites（含 response_jq /
+# response_regex，configuration-body_rewrites.md）；map_locals 无独立文档页，
+# 示例文档只列 match / status_code / headers / body，disabled 是按其余四类
+# 条目统一模式推断的，未经官方文档证实，需真机验证。
+# 为什么开关名和标签是反的：disabled 取“启用”开关的反值；若做成“淘宝去广告”
+# 开关，界面上 ON 反而代表整组停用，会误导。改用“关闭XX脚本”：OFF = 正常
+# 去广告，ON = 该 App 的全部条目停用。本模块无 scripts，无需改动。
+# 注意：
+# - MITM hostnames 是模块级的，开关关不掉：关闭某 App 开关只是让该 App 的
+#   条目停止改写/拦截，MITM 拦截本身仍在，流量原样通过、不做修改。
+# - 天猫与淘宝共享 mtop / 阿里妈妈条目，另有 关闭天猫脚本 管天猫专属条目。
+# - 阿里妈妈 180x180 占位图（mdn.alicdn.com）是淘宝/天猫广告链路的一部分，
+#   归 关闭淘宝脚本；闲鱼、支付宝小程序条目按注释/来源归属划分，不重复、不拆分。
+name: 支付宝去广告
+description: 支付宝去广告与净化；部分规则需清缓存或重装 App 才生效；模块启用开关即总开关。
+author: 奶思, zirawell, 树先生, 怎么肥事, 杏九
+homepage: https://github.com/Yatfay/Egern
+icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/alipay.png
+rules:
+  - domain:
+      match: adgw.alipay.com
+      policy: REJECT
+  - domain:
+      match: rtms.alipay.com
+      policy: REJECT
+  - domain:
+      match: mobiledc.stable.alipay.net
+      policy: REJECT
+  - domain_suffix:
+      match: mdap.alipay.com
+      policy: REJECT
+  - domain_suffix:
+      match: ynuf.alipay.com
+      policy: REJECT
+  - domain_keyword:
+      match: loggw.alipay.com
+      policy: REJECT
+  # 饿了么配置域（zirawell/R-Store 2026-12-11 新增）
+  - domain:
+      match: zconfig.elemecdn.com
+      policy: REJECT
+  # ---- 支付宝小程序：哈啰出行广告域 ----
+  - domain:
+      match: abapi.hellobike.com
+      policy: REJECT
+  - domain:
+      match: apmgw.hellobike.com
+      policy: REJECT
+  - domain:
+      match: cdn.hellobike.com
+      policy: REJECT
+  - domain:
+      match: ip.hellobike.com
+      policy: REJECT
+
+url_rewrites:
+  - match: '^https?:\/\/api\.hellobike\.com\/api\?msg\.toast\.user'
+    location: http://reject/
+  - match: '^https?:\/\/api\.hellobike\.com\/api\?homepage\.shortcut\.scene\.perception'
+    location: http://reject/
+  - match: '^https?:\/\/api\.hellobike\.com\/api\?homepage\.module\.newAlipay'
+    location: http://reject/
+  - match: '^https?:\/\/api\.hellobike\.com\/api\?bottom\.aggregation\.tab\.info'
+    location: http://reject/
+  - match: '^https?:\/\/api\.hellobike\.com\/api\?homepage\.recommend\.popUp'
+    location: http://reject/
+  - match: '^https?:\/\/waimai-guide\.ele\.me\/h5\/mtop\.alsc\.interact\.content\.homepage\.float'
+    location: http://reject/
+  - match: '^https?:\/\/waimai-guide\.ele\.me\/(gw|h5)\/mtop\.alsc\.eleme\.trigger\.respond'
+    location: http://reject/
+  # 阿里妈妈 180x180 占位图：map-local 无法表达二进制小图，改用 reject-img
+body_rewrites:
+  - response_jq:
+      match: '^https?:\/\/waimai-guide\.ele\.me\/h5\/mtop\.alsc\.eleme\.miniapp\.homepage'
+      filter: >-
+        del(.data.data.miniapp_suspension_template, .data.data.frontend_suspension_template)
+
+map_locals:
+  - match: '^https?:\/\/waimai-guide\.ele\.me\/h5\/mtop\.ele\.growth\.fission\.client\.etmd\.et\.getmainpageicon'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/shopping\.ele\.me\/(gw|h5)\/mtop\.o2o\.ad\.exposure\.get'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/m5-zb\.amap\.com\/ws\/boss\/end\/recommend'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/api\.hellobike\.com\/api\?homepage\.hitch\.awareness'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/api\.hellobike\.com\/api\?homepage\.newWelfare\.alipay'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/api\.hellobike\.com\/api\?applet\.homepage\.medal\.activity'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/waimai-guide\.ele\.me\/(gw|h5)\/mtop\.alsc\.upp\.tbet\.send'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/creditcardapp\.bankcomm\.com\/cnsvPmpaAliCardWeb\/page\/getGuidePageAds'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+
+# ---- XinG9 淘宝/天猫脚本（杏九，上游直链）----
+mitm:
+  hostnames:
+    - api.hellobike.com
+    - waimai-guide.ele.me
+    - shopping.ele.me
+    - m5-zb.amap.com
+    - creditcardapp.bankcomm.com
