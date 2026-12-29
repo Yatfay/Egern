@@ -8,11 +8,23 @@ function envBool(env, key, def) {
   if (v === undefined || v === null || v === "") return def;
   if (typeof v === "boolean") return v;
   const s = String(v).trim().toLowerCase();
+  if (s.startsWith("{{")) return def; // 未替换占位符字面值回默认值
   if (["false", "0", "no", "off"].includes(s)) return false;
   if (["true", "1", "yes", "on"].includes(s)) return true;
   return def;
 }
-const ser = (v, n) => { try { return JSON.stringify(v).slice(0, n || 1200); } catch { return ""; } };
+// 文本提取对齐上游：只收长度<240 的短字符串（长序列化串整段跳过），深度<=7，数组取前10，总长封顶。
+// 旧版 JSON.stringify 截断会把 clientCache/LBS 等序列化大串开头喂进关键词判定，误判整段删除。
+function ser(v, n) {
+  const cap = n || 1200; let out = "";
+  const walk = (x, d) => {
+    if (!x || d > 7 || out.length >= cap) return;
+    if (typeof x === "string") { if (x.length > 0 && x.length < 240) out += x + " "; return; }
+    if (Array.isArray(x)) { const m = Math.min(x.length, 10); for (let i = 0; i < m; i++) { walk(x[i], d + 1); if (out.length >= cap) return; } return; }
+    if (typeof x === "object") { for (const k in x) { out += k + ":"; walk(x[k], d + 1); if (out.length >= cap) return; } }
+  };
+  walk(v, 0); return out;
+}
 
 // ---- 顶栏频道分类：返回该频道对应的隐藏开关值 ----
 function tabHidden(tab, env) {
@@ -86,50 +98,85 @@ function rewriteDetailUrl(node, depth) {
   return changed;
 }
 
-const AD_CODE_WORDS = ["tx_feed_ad", "feed_ad", "brand_ad", "marketing_ip_card", "rank_card", "billboard",
-  "brand_banner", "quanzhantui_ad", "ad_bidid", "coupon", "bottomfloat", "poplayer", "floatbar",
-  "gongge", "zhuhuichang", "huichang", "recommend_zhengshi"];
+const AD_CODE_WORDS = ["brand_banner", "marketing_card", "rank", "billboard",
+  "recommend_gongge", "gongge_uone", "gongge", "zhuhuichang", "recommend_zhengshi", "huichang",
+  "coupon", "bottomfloat", "poplayer", "floatbar"];
 const ICON_CODE_WORDS = ["icon_and_miniapp", "kingkong", "icon_slider"];
-const AD_TPL_WORDS = ["tx_feed_ad", "feed_ad", "brand_ad", "marketing_ip_card", "wind_vane", "rank_card", "billboard"];
+const AD_TPL_WORDS = ["tx_feed_ad", "feed_ad", "brand_ad", "item_common_ip_image", "marketing_ip_card", "wind_vane", "rank_card", "billboard", "feedback_collection"];
 function isAdSection(sec, env) {
   if (!isObj(sec)) return false;
   const code = String(sec.sectionBizCode || "").toLowerCase();
-  if (code === "categorytab" || code.includes("searchbar")) return false;
-  if (code.startsWith("ad_") || code.includes("_ad") || code === "wind_vane") return true;
-  if (AD_CODE_WORDS.some((w) => code.includes(w))) return true;
-  if (envBool(env, "hide_home_icon_bar", true) && ICON_CODE_WORDS.some((w) => code.includes(w))) return true;
+  if (code === "categorytab" || code === "dxsearchbar" || code === "mainandsubseparator") return false;
   const tpl = String((sec.template && sec.template.name) || "").toLowerCase();
   if (AD_TPL_WORDS.some((w) => tpl.includes(w))) return true;
   const args = isObj(sec.args) ? sec.args : null;
   if (args) {
     const ft = String((args.utLogMapEdge && args.utLogMapEdge.feedsType) || "").toUpperCase();
-    if (ft === "MARKET_ACTIVITY" || ft.startsWith("AD_")) return true;
+    if (ft === "MARKET_ACTIVITY" || ft === "AD_TX_ITEM" || ft === "AD_ITEM" || ft.startsWith("AD_")) return true;
     if (typeof args.pid === "string" && args.pid.startsWith("mm_")) return true;
-    if (typeof args.utLogMap === "string" && (args.utLogMap.includes("x_ad") || args.utLogMap.includes("ad_bidid") || args.utLogMap.includes("k2brand"))) return true;
+    if (typeof args.utLogMap === "string" && args.utLogMap.length > 0) {
+      const um = args.utLogMap;
+      if (um.includes("ad_bidid") || um.includes("k2brand") || um.includes("quanzhantui_ad") ||
+          um.includes("%22x_ad%22%3A%221%22") || um.includes('"x_ad":"1"')) return true;
+    }
   }
-  const s = ser(sec, 1200);
-  if (s.includes("热销榜") && s.includes("好评榜")) return true;
-  if (s.includes("你可能喜欢：") || s.includes("你可能喜欢:")) return true;
-  if (s.includes("天猫超级新品") || s.includes("超级品牌日") || s.includes("频道专享红包")) return true;
-  if (s.includes("消费券") && (s.includes("去使用") || s.includes("立即使用"))) return true;
-  if (s.includes("叠加") && s.includes("外卖红包")) return true;
+  if (code.includes("ad_") || code.includes("_ad") || AD_CODE_WORDS.some((w) => code.includes(w))) return true;
+  if (envBool(env, "hide_home_icon_bar", true) && ICON_CODE_WORDS.some((w) => code.includes(w))) return true;
+  const isGuess = code.startsWith("home_") && code.includes("guess");
+  const t = ser(sec, isGuess ? 700 : 1200);
+  if (t.includes("热销榜") && t.includes("好评榜")) return true;
+  if (t.includes("你可能喜欢：") || t.includes("你可能喜欢:")) return true;
+  if (t.includes("天猫超级新品") || t.includes("超级品牌日")) return true;
+  if (isGuess) {
+    if (t.includes('"x_ad":"1"')) return true;
+    return t.includes("TMALL") && !t.includes("¥") && !t.includes("￥") && !t.includes("已售");
+  }
+  // 商品卡保护：带销量/付款/收货文案的真实商品 section 不因促销词整段删除
+  if (t.includes("已售") || t.includes("人付款") || t.includes("人收货")) return false;
+  if (t.includes("淘宝直播") && (t.includes("淘宝秒杀") || t.includes("百亿补贴") || t.includes("直播有好价"))) return true;
+  if (t.includes("频道专享红包")) return true;
+  if (t.includes("消费券") && (t.includes("去使用") || t.includes("立即使用") || t.includes("仅剩") || t.includes("待使用") || t.includes("叠加"))) return true;
+  if (t.includes("立即使用") && (t.includes("¥") || t.includes("￥"))) return true;
+  if (t.includes("外卖红包")) return true;
   return false;
 }
 
+function clearSplash(holder) {
+  const sp = holder && holder.topViewSplashSection;
+  if (!isObj(sp)) return false;
+  let changed = false;
+  if (Array.isArray(sp.sections) && sp.sections.length > 0) { sp.sections = []; changed = true; }
+  if (Array.isArray(sp.sectionList) && sp.sectionList.length > 0) { sp.sectionList = []; changed = true; }
+  if (isObj(sp.subSection) && Object.keys(sp.subSection).length > 0) { sp.subSection = {}; changed = true; }
+  return changed;
+}
 function purifyHome(root, env) {
   const data = root && root.data;
   if (!isObj(data)) return false;
   let changed = false;
-  for (const k of ["popData", "floatBar", "bottomBar", "couponFloat", "poplayer", "overlays"]) {
+  for (const k of ["pop", "pops", "popData", "floatBar", "bottomBar", "couponFloat", "poplayer", "overlays"]) {
     if (k in data) { delete data[k]; changed = true; }
   }
+  if (clearSplash(data)) changed = true;
   if (!isObj(data.containers)) return changed;
   for (const cname of Object.keys(data.containers)) {
     const cont = data.containers[cname];
     if (!isObj(cont)) continue;
     for (const part of ["base", "delta"]) {
       const holder = cont[part];
-      if (!isObj(holder) || !Array.isArray(holder.sections)) continue;
+      if (!isObj(holder)) continue;
+      if (clearSplash(holder)) changed = true;
+      if (Array.isArray(holder.homePagePopDatas) && holder.homePagePopDatas.length > 0) { holder.homePagePopDatas = []; changed = true; }
+      for (const k of ["popDatas", "popData", "floatBar", "bottomBar", "couponFloat", "poplayer", "overlays"]) {
+        if (holder[k]) { delete holder[k]; changed = true; }
+      }
+      if (isObj(holder.ext)) {
+        if (holder.ext.hasCouponSectionBizCode) { delete holder.ext.hasCouponSectionBizCode; changed = true; }
+        for (const k of Object.keys(holder.ext)) {
+          if (k.endsWith("BackHomeExtPop") && holder.ext[k] !== "false") { holder.ext[k] = "false"; changed = true; }
+        }
+      }
+      if (!Array.isArray(holder.sections)) continue;
       const kept = [];
       for (const sec of holder.sections) {
         if (!isObj(sec)) { kept.push(sec); continue; }
@@ -144,7 +191,8 @@ function purifyHome(root, env) {
           }
           kept.push(sec); continue;
         }
-        if (code.includes("searchbar")) {
+        if (code === "mainandsubseparator") { kept.push(sec); continue; }
+        if (code === "dxsearchbar" || code.includes("searchbar")) {
           if (clearSearchWords(sec, 0)) changed = true;
           kept.push(sec); continue;
         }
@@ -154,6 +202,12 @@ function purifyHome(root, env) {
       }
       if (kept.length !== holder.sections.length) changed = true;
       holder.sections = kept;
+    }
+    if (clearSplash(cont)) changed = true;
+    if (isObj(cont.ext)) {
+      for (const k of ["pop", "pops", "popData", "floatBar", "bottomBar", "couponFloat", "poplayer", "overlays"]) {
+        if (cont.ext[k]) { delete cont.ext[k]; changed = true; }
+      }
     }
   }
   return changed;
@@ -200,8 +254,10 @@ function purifyMine(root, env) {
   if (isObj(data.hierarchyData)) {
     for (const k of Object.keys(data.hierarchyData)) {
       const lk = k.toLowerCase();
-      const s = ser(data.hierarchyData[k], 1200);
-      if (badName(lk) || MINE_TITLES.some((t) => s.includes(t)) || (hideCoupon && s.includes("领券中心"))) {
+      const s = ser(data.hierarchyData[k], 900);
+      const protectedMine = s.includes("我的订单") || s.includes("待付款") || s.includes("待收货") ||
+        (s.includes("快递") && s.includes("收藏") && s.includes("足迹"));
+      if (!protectedMine && (badName(lk) || MINE_TITLES.some((t) => s.includes(t)) || (hideCoupon && (s.includes("领券中心") || s.includes("店铺优惠券") || s.includes("百亿补贴红包") || s.includes("去领取"))))) {
         delete data.hierarchyData[k]; changed = true;
       }
     }
