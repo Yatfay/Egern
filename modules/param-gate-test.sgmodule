@@ -1,0 +1,8 @@
+#!name=参数门控测试(Surge格式)
+#!desc=验证 Egern 兼容 Surge 模块时，样板参数替换能否门控规则条目。默认 policy=REJECT 拦截 example.com；把 policy 改成 DIRECT 保存后 example.com 应能打开。enable_test 观察样板参数区是否渲染成开关。
+#!author=Yatfay
+#!arguments=policy:REJECT,enable_test:true
+#!arguments-desc=policy：填 REJECT 拦截 example.com，填 DIRECT 放行。enable_test：观察是否渲染开关，无实际作用。
+
+[Rule]
+DOMAIN-SUFFIX,example.com,{{{policy}}}
