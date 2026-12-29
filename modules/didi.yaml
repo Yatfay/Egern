@@ -1,64 +1,19 @@
 name: 滴滴出行去广告
-description: 移除开屏、弹窗与信息流推广，精简我的页面；按奶思 DiDiChuxing.lpx 口径收敛，只做字段级净化。需清除缓存或重装 App 才生效。
-author: 奶思, zirawell, 可莉, 怎么肥事
-homepage: https://github.com/Yatfay/Egern
-icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/didi.png
-# 2026-12-26 按奶思 DiDiChuxing.lpx（fmz200/wool_scripts，2026-11-11）收敛优化：
-# 奶思版实际生效只有三处：hd.xiaojukeji.com/d reject_dict、usercenter/me 卡片过滤、
-# common/v5 小程序 sections 过滤；feeds/freight/xpget/mget/other/fast/dynamic/conf/
-# daijia gateway 等脚本触发在 didiAds.js 里无对应处理，等于原样放行；
-# homepage core 在 lpx 里被注释掉。MITM 仅 7 个域名。
-# 本版据此删去多杀条目（详见交付对照表）：整段布局重构型 jq（homepage core、
-# usercenter/layout、pSFCHomePage、城际、dache_homepage_layout）、api.udache.com
-# 全部改写与 MITM、freight/daijia 网关整段 reject、map_locals 空 JSON 两条、
-# 裸 reject 五条、单源小条目、ASN 遥测三条。保留条目全部加类型守卫：
-# 字段缺失或类型不符时原样放行，不再把缺失字段写成空结构。
-# 仅静态验证，未在真机实测；闪退对照先清滴滴缓存再测（坏配置可能已缓存）。
-rules:
-  # 广告下发域名（多源一致，规则层拦截不改响应结构）
-  - domain: {match: gwp.xiaojukeji.com, policy: REJECT}
-  - domain: {match: adtrack.xiaojukeji.com, policy: REJECT}
+description: 按奶思 DiDiChuxing.lpx 纯净口径，仅三处生效。需清除缓存或重装 App 才生效。
+author: 奶思
+homepage: https://github.com/fmz200/wool_scripts
+icon: https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/DiDiChuxing.png
 url_rewrites:
-  # 活动下发（奶思版唯一 rewrite，reject_dict 200）
   - match: '^https?:\/\/hd\.xiaojukeji\.com\/d'
     location: 'http://reject-dict/'
-  # 活动下发（多源一致 reject-dict）
-  - match: '^https?:\/\/res\.xiaojukeji\.com\/resapi\/activity\/xpget'
-    location: 'http://reject-dict/'
-  # 开屏广告图床（图片 reject-img，不动接口响应）
-  - match: '^https?:\/\/img-ys011\.didistatic\.com\/static'
-    location: 'http://reject-img/'
 body_rewrites:
-  # 我的页面：删福利/金融/更多服务/企业服务/安全中心卡片；钱包只留优惠券，
-  # 钱包底部只留省钱套餐/天天神券（奶思 didiAds.js 原逻辑，加类型守卫）
   - response_jq:
       match: '^https?:\/\/common\.diditaxi\.com\.cn\/common\/v\d\/usercenter\/me'
       filter: 'if type == "object" and (.data | type) == "object" and (.data.cards | type) == "array" then .data.cards |= map(select((.title // "") as $t | ["天天领福利","金融服务","更多服务","企业服务","安全中心"] | index($t) | not) | if .tag == "wallet" then (if (.items | type) == "array" then .items |= map(select(.title == "优惠券")) else . end) | (if .card_type == 4 and (.bottom_items | type) == "array" then .bottom_items |= map(select(.title == "省钱套餐" or .title == "天天神券")) else . end) else . end) else . end'
-  # 微信小程序个人中心：只留基础信息/头部/核心功能区（奶思原逻辑，加守卫；
-  # 排除 usercenter/layout 与 usercenter/me，避免误伤主 App 接口）
   - response_jq:
-      match: '^https?:\/\/common\.diditaxi\.com\.cn\/common\/v5(?!\/(?:usercenter\/layout|usercenter\/me))'
+      match: '^https?:\/\/common\.diditaxi\.com\.cn\/common\/v5'
       filter: 'if type == "object" and (.data | type) == "object" and (.data.sections | type) == "array" then .data.sections |= map(select((.sectionId // "") as $s | ["center_v2","head_v2","core_function"] | index($s))) else . end'
-  # 首页快配字段级净化（ZenmoFeiShi/Qx 2026-12-17，带守卫，只删营销卡）
-  - response_jq:
-      match: '^https?:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d\/other\/fast'
-      filter: 'if (type) == "object" then (if (.data | type) == "object" then (if (.data.order_cards | type) == "object" then .data.order_cards |= del(.marketing_card, .super_banner_card, .car_owner_widget_card, .widget_card) else . end) | (if (.data.disorder_cards | type) == "object" then .data.disorder_cards |= del(.communicate_card, .not_login_bottom_bar, .riding_code_card) else . end) | (if (.data.disorder_cards.car_icon.data | type) == "object" then .data.disorder_cards.car_icon.data |= del(.icon_info_new_agreement) else . end) else . end) else . end'
-  # 首页慢配字段级净化（ZenmoFeiShi/Qx 2026-12-17，带守卫）
-  - response_jq:
-      match: '^https?:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d\/other\/slow'
-      filter: 'if (type) == "object" then (if (.data | type) == "object" then (if (.data.order_cards | type) == "object" then .data.order_cards |= del(.new_loss_banner_card) else . end) else . end) else . end'
-  # 活动下发字段级净化（ZenmoFeiShi/Qx 2026-12-17，保留响应结构）
-  - response_jq:
-      match: '^https?:\/\/res\.xiaojukeji\.com\/resapi\/activity\/mget'
-      filter: 'if (type) == "object" then (if (.data | type) == "object" then .data = {} else . end) else . end'
-  # 动态配置字段级净化（ZenmoFeiShi/Qx 2026-12-17，删底栏与打车卡信息）
-  - response_jq:
-      match: '^https?:\/\/conf\.diditaxi\.com\.cn\/dynamic\/conf'
-      filter: 'if (type) == "object" then (if (.data | type) == "object" then (.data |= del(.bottom_bar)) | (if (.data.dache_card_info | type) == "object" then .data.dache_card_info = {} else . end) else . end) else . end'
 mitm:
   hostnames:
     - hd.xiaojukeji.com
-    - res.xiaojukeji.com
-    - conf.diditaxi.com.cn
     - common.diditaxi.com.cn
-    - img-ys011.didistatic.com
