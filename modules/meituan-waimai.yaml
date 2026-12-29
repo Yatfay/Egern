@@ -103,35 +103,6 @@ description: 美团外卖去广告与净化；部分规则需清缓存或重装 
 author: 奶思, zirawell, 杏九
 homepage: https://github.com/Yatfay/Egern
 icon: https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/11/a8/8d/11a88d07-1a40-29ee-9caa-d72e40feed8a/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg
-env_schema:
-  hide_tab_shenquan:
-    name: "外卖·隐藏底栏神券"
-    options: ["true", "false"]
-    default_value: "true"
-  hide_mine_assets:
-    name: "外卖·隐藏我的资产"
-    options: ["true", "false"]
-    default_value: "true"
-  hide_mine_wallet:
-    name: "外卖·隐藏我的钱包"
-    options: ["true", "false"]
-    default_value: "true"
-  hide_mine_recommend:
-    name: "外卖·隐藏我的更多推荐"
-    options: ["true", "false"]
-    default_value: "true"
-  hide_mine_favorite:
-    name: "外卖·隐藏我的收藏"
-    options: ["true", "false"]
-    default_value: "false"
-  hide_mine_functions:
-    name: "外卖·隐藏我的功能"
-    options: ["true", "false"]
-    default_value: "false"
-  hide_mine_services:
-    name: "外卖·隐藏我的服务"
-    options: ["true", "false"]
-    default_value: "false"
 compat_arguments:
   "外卖·隐藏底栏神券": true
   "外卖·隐藏我的资产": true
