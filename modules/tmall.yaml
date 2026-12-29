@@ -56,15 +56,15 @@ author: 奶思, zirawell, 树先生, 怎么肥事, 杏九
 homepage: https://github.com/Yatfay/Egern
 icon: https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/15/17/7e/15177e0c-fc52-07f2-4abc-9131b26c93cd/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg
 compat_arguments:
-  "首页隐藏领现金": 'true'
-  "首页隐藏搜索框下方热词": 'true'
-  "首页隐藏金刚区图标栏": 'true'
-  "首页隐藏促销直播红包卡片": 'true'
-  "隐藏顶栏阿里健康": 'true'
-  "隐藏顶栏国补": 'true'
-  "隐藏顶栏百补": 'true'
-  "我的天猫隐藏领券与资产卡": 'true'
-  "我的天猫隐藏功能图标栏": 'true'
+  "首页隐藏领现金": true
+  "首页隐藏搜索框下方热词": true
+  "首页隐藏金刚区图标栏": true
+  "首页隐藏促销直播红包卡片": true
+  "隐藏顶栏阿里健康": true
+  "隐藏顶栏国补": true
+  "隐藏顶栏百补": true
+  "我的天猫隐藏领券与资产卡": true
+  "我的天猫隐藏功能图标栏": true
 compat_arguments_schema:
   "首页隐藏领现金":
     name: '首页隐藏领现金'
@@ -126,7 +126,7 @@ scriptings:
       match: '^http:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch\?.*appkey=12615387'
       script_url: "https://raw.githubusercontent.com/xingjiu29/Tmall/refs/heads/main/Tmall.js"
       arguments:
-        _compat.$argument: "home_hide_cash_icon={{{首页隐藏领现金}}}&home_hide_hot_words={{{首页隐藏搜索框下方热词}}}&home_hide_icon_bar={{{首页隐藏金刚区图标栏}}}&home_hide_promo_cards={{{首页隐藏促销直播红包卡片}}}&tab_hide_alihealth={{{隐藏顶栏阿里健康}}}&tab_hide_guobu={{{隐藏顶栏国补}}}&tab_hide_baibu={{{隐藏顶栏百补}}}&mine_hide_coupon_card={{{我的天猫隐藏领券与资产卡}}}&mine_hide_icon_bar={{{我的天猫隐藏功能图标栏}}}"
+        _compat.$argument: "{\"home_hide_cash_icon\":{{{首页隐藏领现金}}},\"home_hide_hot_words\":{{{首页隐藏搜索框下方热词}}},\"home_hide_icon_bar\":{{{首页隐藏金刚区图标栏}}},\"home_hide_promo_cards\":{{{首页隐藏促销直播红包卡片}}},\"tab_hide_alihealth\":{{{隐藏顶栏阿里健康}}},\"tab_hide_guobu\":{{{隐藏顶栏国补}}},\"tab_hide_baibu\":{{{隐藏顶栏百补}}},\"mine_hide_coupon_card\":{{{我的天猫隐藏领券与资产卡}}},\"mine_hide_icon_bar\":{{{我的天猫隐藏功能图标栏}}}}"
       timeout: 5
       body_required: true
       max_size: 10485760
@@ -135,7 +135,7 @@ scriptings:
       match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.(?:tmall\.(?:fc\.resource\.popplayer\.precheck|recommend\.trade\.rec\.feeds)|fc\.(?:resource\.(?:float\.protocol|data)\.get|touch\.msgbox\.topcard\.get)|tmallx\.search\.(?:searchsign|hq|hotsalelist4xservice))\/'
       script_url: "https://raw.githubusercontent.com/xingjiu29/Tmall/refs/heads/main/Tmall.js"
       arguments:
-        _compat.$argument: "home_hide_cash_icon={{{首页隐藏领现金}}}&home_hide_hot_words={{{首页隐藏搜索框下方热词}}}&home_hide_icon_bar={{{首页隐藏金刚区图标栏}}}&home_hide_promo_cards={{{首页隐藏促销直播红包卡片}}}&tab_hide_alihealth={{{隐藏顶栏阿里健康}}}&tab_hide_guobu={{{隐藏顶栏国补}}}&tab_hide_baibu={{{隐藏顶栏百补}}}&mine_hide_coupon_card={{{我的天猫隐藏领券与资产卡}}}&mine_hide_icon_bar={{{我的天猫隐藏功能图标栏}}}"
+        _compat.$argument: "{\"home_hide_cash_icon\":{{{首页隐藏领现金}}},\"home_hide_hot_words\":{{{首页隐藏搜索框下方热词}}},\"home_hide_icon_bar\":{{{首页隐藏金刚区图标栏}}},\"home_hide_promo_cards\":{{{首页隐藏促销直播红包卡片}}},\"tab_hide_alihealth\":{{{隐藏顶栏阿里健康}}},\"tab_hide_guobu\":{{{隐藏顶栏国补}}},\"tab_hide_baibu\":{{{隐藏顶栏百补}}},\"mine_hide_coupon_card\":{{{我的天猫隐藏领券与资产卡}}},\"mine_hide_icon_bar\":{{{我的天猫隐藏功能图标栏}}}}"
       timeout: 5
       body_required: true
       max_size: 10485760
@@ -144,7 +144,7 @@ scriptings:
       match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.(?:tmall\.(?:infinity\.gateway\.execute|recommend\.trade\.rec\.feeds)|tmallx\.search\.(?:placeholder|searchsign|hq|hotsalelist4xservice)|fc\.(?:resource\.(?:tacdata|data|float\.protocol)\.get|touch\.msgbox(?:frontfacade\.querymodulesconfig|\.topcard\.get)))\/'
       script_url: "https://raw.githubusercontent.com/xingjiu29/Tmall/refs/heads/main/Tmall.js"
       arguments:
-        _compat.$argument: "home_hide_cash_icon={{{首页隐藏领现金}}}&home_hide_hot_words={{{首页隐藏搜索框下方热词}}}&home_hide_icon_bar={{{首页隐藏金刚区图标栏}}}&home_hide_promo_cards={{{首页隐藏促销直播红包卡片}}}&tab_hide_alihealth={{{隐藏顶栏阿里健康}}}&tab_hide_guobu={{{隐藏顶栏国补}}}&tab_hide_baibu={{{隐藏顶栏百补}}}&mine_hide_coupon_card={{{我的天猫隐藏领券与资产卡}}}&mine_hide_icon_bar={{{我的天猫隐藏功能图标栏}}}"
+        _compat.$argument: "{\"home_hide_cash_icon\":{{{首页隐藏领现金}}},\"home_hide_hot_words\":{{{首页隐藏搜索框下方热词}}},\"home_hide_icon_bar\":{{{首页隐藏金刚区图标栏}}},\"home_hide_promo_cards\":{{{首页隐藏促销直播红包卡片}}},\"tab_hide_alihealth\":{{{隐藏顶栏阿里健康}}},\"tab_hide_guobu\":{{{隐藏顶栏国补}}},\"tab_hide_baibu\":{{{隐藏顶栏百补}}},\"mine_hide_coupon_card\":{{{我的天猫隐藏领券与资产卡}}},\"mine_hide_icon_bar\":{{{我的天猫隐藏功能图标栏}}}}"
       timeout: 15
       body_required: true
       max_size: 10485760

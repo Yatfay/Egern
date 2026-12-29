@@ -57,30 +57,30 @@ author: 奶思, zirawell, 树先生, 怎么肥事, 杏九
 homepage: https://github.com/Yatfay/Egern
 icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/taobao.png
 compat_arguments:
-  "隐藏首页金刚区图标栏": 'true'
-  "隐藏顶栏闪购": 'false'
-  "隐藏顶栏超级立减": 'true'
-  "隐藏顶栏省钱周": 'true'
-  "隐藏顶栏未知新频道": 'true'
-  "隐藏顶栏国补": 'true'
-  "隐藏顶栏双12与大促": 'true'
-  "隐藏顶栏飞猪": 'true'
-  "隐藏顶栏穿搭": 'true'
-  "隐藏顶栏居家": 'true'
-  "隐藏顶栏美食": 'true'
-  "隐藏顶栏数码": 'true'
-  "隐藏顶栏新品": 'true'
-  "隐藏顶栏运动": 'true'
-  "隐藏顶栏美妆": 'true'
-  "隐藏顶栏户外": 'true'
-  "隐藏顶栏母婴": 'true'
-  "隐藏顶栏汽车": 'true'
-  "隐藏顶栏原产地": 'true'
-  "隐藏顶栏奢品": 'true'
-  "隐藏顶栏潮玩": 'true'
-  "隐藏顶栏双旦礼遇": 'true'
-  "隐藏顶栏宠物": 'true'
-  "隐藏我的领券中心": 'true'
+  "隐藏首页金刚区图标栏": true
+  "隐藏顶栏闪购": false
+  "隐藏顶栏超级立减": true
+  "隐藏顶栏省钱周": true
+  "隐藏顶栏未知新频道": true
+  "隐藏顶栏国补": true
+  "隐藏顶栏双12与大促": true
+  "隐藏顶栏飞猪": true
+  "隐藏顶栏穿搭": true
+  "隐藏顶栏居家": true
+  "隐藏顶栏美食": true
+  "隐藏顶栏数码": true
+  "隐藏顶栏新品": true
+  "隐藏顶栏运动": true
+  "隐藏顶栏美妆": true
+  "隐藏顶栏户外": true
+  "隐藏顶栏母婴": true
+  "隐藏顶栏汽车": true
+  "隐藏顶栏原产地": true
+  "隐藏顶栏奢品": true
+  "隐藏顶栏潮玩": true
+  "隐藏顶栏双旦礼遇": true
+  "隐藏顶栏宠物": true
+  "隐藏我的领券中心": true
 compat_arguments_schema:
   "隐藏首页金刚区图标栏":
     name: '隐藏首页金刚区图标栏'
@@ -436,7 +436,7 @@ scriptings:
       match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.relationrecommend\.newfacerecommend\.recommend\/'
       script_url: "https://raw.githubusercontent.com/xingjiu29/Taobao/refs/heads/main/Taobao.js"
       arguments:
-        _compat.$argument: "hide_home_icon_bar={{{隐藏首页金刚区图标栏}}}&tab_hide_shangou={{{隐藏顶栏闪购}}}&tab_hide_chaojilijian={{{隐藏顶栏超级立减}}}&tab_hide_shengqianzhou={{{隐藏顶栏省钱周}}}&tab_hide_unknown={{{隐藏顶栏未知新频道}}}&tab_hide_guobu={{{隐藏顶栏国补}}}&tab_hide_double12={{{隐藏顶栏双12与大促}}}&tab_hide_fliggy={{{隐藏顶栏飞猪}}}&tab_hide_chuanda={{{隐藏顶栏穿搭}}}&tab_hide_jujia={{{隐藏顶栏居家}}}&tab_hide_meishi={{{隐藏顶栏美食}}}&tab_hide_shuma={{{隐藏顶栏数码}}}&tab_hide_xinpin={{{隐藏顶栏新品}}}&tab_hide_yundong={{{隐藏顶栏运动}}}&tab_hide_meizhuang={{{隐藏顶栏美妆}}}&tab_hide_huwai={{{隐藏顶栏户外}}}&tab_hide_muying={{{隐藏顶栏母婴}}}&tab_hide_qiche={{{隐藏顶栏汽车}}}&tab_hide_yuanchandi={{{隐藏顶栏原产地}}}&tab_hide_shepin={{{隐藏顶栏奢品}}}&tab_hide_chaowan={{{隐藏顶栏潮玩}}}&tab_hide_shuangdan={{{隐藏顶栏双旦礼遇}}}&tab_hide_chongwu={{{隐藏顶栏宠物}}}&mine_hide_coupon_card={{{隐藏我的领券中心}}}"
+        _compat.$argument: "{\"hide_home_icon_bar\":{{{隐藏首页金刚区图标栏}}},\"tab_hide_shangou\":{{{隐藏顶栏闪购}}},\"tab_hide_chaojilijian\":{{{隐藏顶栏超级立减}}},\"tab_hide_shengqianzhou\":{{{隐藏顶栏省钱周}}},\"tab_hide_unknown\":{{{隐藏顶栏未知新频道}}},\"tab_hide_guobu\":{{{隐藏顶栏国补}}},\"tab_hide_double12\":{{{隐藏顶栏双12与大促}}},\"tab_hide_fliggy\":{{{隐藏顶栏飞猪}}},\"tab_hide_chuanda\":{{{隐藏顶栏穿搭}}},\"tab_hide_jujia\":{{{隐藏顶栏居家}}},\"tab_hide_meishi\":{{{隐藏顶栏美食}}},\"tab_hide_shuma\":{{{隐藏顶栏数码}}},\"tab_hide_xinpin\":{{{隐藏顶栏新品}}},\"tab_hide_yundong\":{{{隐藏顶栏运动}}},\"tab_hide_meizhuang\":{{{隐藏顶栏美妆}}},\"tab_hide_huwai\":{{{隐藏顶栏户外}}},\"tab_hide_muying\":{{{隐藏顶栏母婴}}},\"tab_hide_qiche\":{{{隐藏顶栏汽车}}},\"tab_hide_yuanchandi\":{{{隐藏顶栏原产地}}},\"tab_hide_shepin\":{{{隐藏顶栏奢品}}},\"tab_hide_chaowan\":{{{隐藏顶栏潮玩}}},\"tab_hide_shuangdan\":{{{隐藏顶栏双旦礼遇}}},\"tab_hide_chongwu\":{{{隐藏顶栏宠物}}},\"mine_hide_coupon_card\":{{{隐藏我的领券中心}}}}"
       timeout: 5
       body_required: true
       max_size: 10485760
@@ -445,7 +445,7 @@ scriptings:
       match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.(?:get|recommend|homepage\.recommend|update)|refresh)|relationrecommend\.newfacerecommend\.recommend)\/'
       script_url: "https://raw.githubusercontent.com/xingjiu29/Taobao/refs/heads/main/Taobao.js"
       arguments:
-        _compat.$argument: "hide_home_icon_bar={{{隐藏首页金刚区图标栏}}}&tab_hide_shangou={{{隐藏顶栏闪购}}}&tab_hide_chaojilijian={{{隐藏顶栏超级立减}}}&tab_hide_shengqianzhou={{{隐藏顶栏省钱周}}}&tab_hide_unknown={{{隐藏顶栏未知新频道}}}&tab_hide_guobu={{{隐藏顶栏国补}}}&tab_hide_double12={{{隐藏顶栏双12与大促}}}&tab_hide_fliggy={{{隐藏顶栏飞猪}}}&tab_hide_chuanda={{{隐藏顶栏穿搭}}}&tab_hide_jujia={{{隐藏顶栏居家}}}&tab_hide_meishi={{{隐藏顶栏美食}}}&tab_hide_shuma={{{隐藏顶栏数码}}}&tab_hide_xinpin={{{隐藏顶栏新品}}}&tab_hide_yundong={{{隐藏顶栏运动}}}&tab_hide_meizhuang={{{隐藏顶栏美妆}}}&tab_hide_huwai={{{隐藏顶栏户外}}}&tab_hide_muying={{{隐藏顶栏母婴}}}&tab_hide_qiche={{{隐藏顶栏汽车}}}&tab_hide_yuanchandi={{{隐藏顶栏原产地}}}&tab_hide_shepin={{{隐藏顶栏奢品}}}&tab_hide_chaowan={{{隐藏顶栏潮玩}}}&tab_hide_shuangdan={{{隐藏顶栏双旦礼遇}}}&tab_hide_chongwu={{{隐藏顶栏宠物}}}&mine_hide_coupon_card={{{隐藏我的领券中心}}}"
+        _compat.$argument: "{\"hide_home_icon_bar\":{{{隐藏首页金刚区图标栏}}},\"tab_hide_shangou\":{{{隐藏顶栏闪购}}},\"tab_hide_chaojilijian\":{{{隐藏顶栏超级立减}}},\"tab_hide_shengqianzhou\":{{{隐藏顶栏省钱周}}},\"tab_hide_unknown\":{{{隐藏顶栏未知新频道}}},\"tab_hide_guobu\":{{{隐藏顶栏国补}}},\"tab_hide_double12\":{{{隐藏顶栏双12与大促}}},\"tab_hide_fliggy\":{{{隐藏顶栏飞猪}}},\"tab_hide_chuanda\":{{{隐藏顶栏穿搭}}},\"tab_hide_jujia\":{{{隐藏顶栏居家}}},\"tab_hide_meishi\":{{{隐藏顶栏美食}}},\"tab_hide_shuma\":{{{隐藏顶栏数码}}},\"tab_hide_xinpin\":{{{隐藏顶栏新品}}},\"tab_hide_yundong\":{{{隐藏顶栏运动}}},\"tab_hide_meizhuang\":{{{隐藏顶栏美妆}}},\"tab_hide_huwai\":{{{隐藏顶栏户外}}},\"tab_hide_muying\":{{{隐藏顶栏母婴}}},\"tab_hide_qiche\":{{{隐藏顶栏汽车}}},\"tab_hide_yuanchandi\":{{{隐藏顶栏原产地}}},\"tab_hide_shepin\":{{{隐藏顶栏奢品}}},\"tab_hide_chaowan\":{{{隐藏顶栏潮玩}}},\"tab_hide_shuangdan\":{{{隐藏顶栏双旦礼遇}}},\"tab_hide_chongwu\":{{{隐藏顶栏宠物}}},\"mine_hide_coupon_card\":{{{隐藏我的领券中心}}}}"
       timeout: 30
       body_required: true
       max_size: 10485760
@@ -454,7 +454,7 @@ scriptings:
       match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.(?:reborn\.mclaren(?:\.(?:async|stream|pageback\.stream))?|mclaren\.menue\.(?:get|general\.view)|volvo\.mytaobao)\/'
       script_url: "https://raw.githubusercontent.com/xingjiu29/Taobao/refs/heads/main/Taobao.js"
       arguments:
-        _compat.$argument: "hide_home_icon_bar={{{隐藏首页金刚区图标栏}}}&tab_hide_shangou={{{隐藏顶栏闪购}}}&tab_hide_chaojilijian={{{隐藏顶栏超级立减}}}&tab_hide_shengqianzhou={{{隐藏顶栏省钱周}}}&tab_hide_unknown={{{隐藏顶栏未知新频道}}}&tab_hide_guobu={{{隐藏顶栏国补}}}&tab_hide_double12={{{隐藏顶栏双12与大促}}}&tab_hide_fliggy={{{隐藏顶栏飞猪}}}&tab_hide_chuanda={{{隐藏顶栏穿搭}}}&tab_hide_jujia={{{隐藏顶栏居家}}}&tab_hide_meishi={{{隐藏顶栏美食}}}&tab_hide_shuma={{{隐藏顶栏数码}}}&tab_hide_xinpin={{{隐藏顶栏新品}}}&tab_hide_yundong={{{隐藏顶栏运动}}}&tab_hide_meizhuang={{{隐藏顶栏美妆}}}&tab_hide_huwai={{{隐藏顶栏户外}}}&tab_hide_muying={{{隐藏顶栏母婴}}}&tab_hide_qiche={{{隐藏顶栏汽车}}}&tab_hide_yuanchandi={{{隐藏顶栏原产地}}}&tab_hide_shepin={{{隐藏顶栏奢品}}}&tab_hide_chaowan={{{隐藏顶栏潮玩}}}&tab_hide_shuangdan={{{隐藏顶栏双旦礼遇}}}&tab_hide_chongwu={{{隐藏顶栏宠物}}}&mine_hide_coupon_card={{{隐藏我的领券中心}}}"
+        _compat.$argument: "{\"hide_home_icon_bar\":{{{隐藏首页金刚区图标栏}}},\"tab_hide_shangou\":{{{隐藏顶栏闪购}}},\"tab_hide_chaojilijian\":{{{隐藏顶栏超级立减}}},\"tab_hide_shengqianzhou\":{{{隐藏顶栏省钱周}}},\"tab_hide_unknown\":{{{隐藏顶栏未知新频道}}},\"tab_hide_guobu\":{{{隐藏顶栏国补}}},\"tab_hide_double12\":{{{隐藏顶栏双12与大促}}},\"tab_hide_fliggy\":{{{隐藏顶栏飞猪}}},\"tab_hide_chuanda\":{{{隐藏顶栏穿搭}}},\"tab_hide_jujia\":{{{隐藏顶栏居家}}},\"tab_hide_meishi\":{{{隐藏顶栏美食}}},\"tab_hide_shuma\":{{{隐藏顶栏数码}}},\"tab_hide_xinpin\":{{{隐藏顶栏新品}}},\"tab_hide_yundong\":{{{隐藏顶栏运动}}},\"tab_hide_meizhuang\":{{{隐藏顶栏美妆}}},\"tab_hide_huwai\":{{{隐藏顶栏户外}}},\"tab_hide_muying\":{{{隐藏顶栏母婴}}},\"tab_hide_qiche\":{{{隐藏顶栏汽车}}},\"tab_hide_yuanchandi\":{{{隐藏顶栏原产地}}},\"tab_hide_shepin\":{{{隐藏顶栏奢品}}},\"tab_hide_chaowan\":{{{隐藏顶栏潮玩}}},\"tab_hide_shuangdan\":{{{隐藏顶栏双旦礼遇}}},\"tab_hide_chongwu\":{{{隐藏顶栏宠物}}},\"mine_hide_coupon_card\":{{{隐藏我的领券中心}}}}"
       timeout: 15
       body_required: true
       max_size: 10485760
@@ -463,7 +463,7 @@ scriptings:
       match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:trade\.(?:(?:query|update)\.bag|receipt\.rendersimplepaysuccess)|relationrecommend\.wirelessrecommend\.recommend\/(?:1|2)\.0|taobao\.(?:detail\.data\.get|newbuy\.data\.(?:adjust|build)|bentley\.plugin\.account\.batch|wireless\.amp\.imba\.sync\.rebase|alimp\.bentley\.msg\.deliver|shot\.resources\.load|upp\.service\.gateway|mp\.ucp\.forward\.gateway|regera\.searchbar\.get)|trade\.order\.build|guge\.guangguang\.redpoint)\/'
       script_url: "https://raw.githubusercontent.com/xingjiu29/Taobao/refs/heads/main/Taobao.js"
       arguments:
-        _compat.$argument: "hide_home_icon_bar={{{隐藏首页金刚区图标栏}}}&tab_hide_shangou={{{隐藏顶栏闪购}}}&tab_hide_chaojilijian={{{隐藏顶栏超级立减}}}&tab_hide_shengqianzhou={{{隐藏顶栏省钱周}}}&tab_hide_unknown={{{隐藏顶栏未知新频道}}}&tab_hide_guobu={{{隐藏顶栏国补}}}&tab_hide_double12={{{隐藏顶栏双12与大促}}}&tab_hide_fliggy={{{隐藏顶栏飞猪}}}&tab_hide_chuanda={{{隐藏顶栏穿搭}}}&tab_hide_jujia={{{隐藏顶栏居家}}}&tab_hide_meishi={{{隐藏顶栏美食}}}&tab_hide_shuma={{{隐藏顶栏数码}}}&tab_hide_xinpin={{{隐藏顶栏新品}}}&tab_hide_yundong={{{隐藏顶栏运动}}}&tab_hide_meizhuang={{{隐藏顶栏美妆}}}&tab_hide_huwai={{{隐藏顶栏户外}}}&tab_hide_muying={{{隐藏顶栏母婴}}}&tab_hide_qiche={{{隐藏顶栏汽车}}}&tab_hide_yuanchandi={{{隐藏顶栏原产地}}}&tab_hide_shepin={{{隐藏顶栏奢品}}}&tab_hide_chaowan={{{隐藏顶栏潮玩}}}&tab_hide_shuangdan={{{隐藏顶栏双旦礼遇}}}&tab_hide_chongwu={{{隐藏顶栏宠物}}}&mine_hide_coupon_card={{{隐藏我的领券中心}}}"
+        _compat.$argument: "{\"hide_home_icon_bar\":{{{隐藏首页金刚区图标栏}}},\"tab_hide_shangou\":{{{隐藏顶栏闪购}}},\"tab_hide_chaojilijian\":{{{隐藏顶栏超级立减}}},\"tab_hide_shengqianzhou\":{{{隐藏顶栏省钱周}}},\"tab_hide_unknown\":{{{隐藏顶栏未知新频道}}},\"tab_hide_guobu\":{{{隐藏顶栏国补}}},\"tab_hide_double12\":{{{隐藏顶栏双12与大促}}},\"tab_hide_fliggy\":{{{隐藏顶栏飞猪}}},\"tab_hide_chuanda\":{{{隐藏顶栏穿搭}}},\"tab_hide_jujia\":{{{隐藏顶栏居家}}},\"tab_hide_meishi\":{{{隐藏顶栏美食}}},\"tab_hide_shuma\":{{{隐藏顶栏数码}}},\"tab_hide_xinpin\":{{{隐藏顶栏新品}}},\"tab_hide_yundong\":{{{隐藏顶栏运动}}},\"tab_hide_meizhuang\":{{{隐藏顶栏美妆}}},\"tab_hide_huwai\":{{{隐藏顶栏户外}}},\"tab_hide_muying\":{{{隐藏顶栏母婴}}},\"tab_hide_qiche\":{{{隐藏顶栏汽车}}},\"tab_hide_yuanchandi\":{{{隐藏顶栏原产地}}},\"tab_hide_shepin\":{{{隐藏顶栏奢品}}},\"tab_hide_chaowan\":{{{隐藏顶栏潮玩}}},\"tab_hide_shuangdan\":{{{隐藏顶栏双旦礼遇}}},\"tab_hide_chongwu\":{{{隐藏顶栏宠物}}},\"mine_hide_coupon_card\":{{{隐藏我的领券中心}}}}"
       timeout: 15
       body_required: true
       max_size: 10485760
@@ -472,7 +472,7 @@ scriptings:
       match: '^https?:\/\/waimai-guide\.ele\.me\/gw\/mtop\.alsc\.(?:eleme\.miniapp\.(?:collection\.)?homepagev1(?:\.meishi)?|channel\.eat\.homepagev1|card\.carddatarecallfacade|newretail\.drug\.channelv1(?:\.collection)?)\/'
       script_url: "https://raw.githubusercontent.com/xingjiu29/Taobao/refs/heads/main/Taobao.js"
       arguments:
-        _compat.$argument: "hide_home_icon_bar={{{隐藏首页金刚区图标栏}}}&tab_hide_shangou={{{隐藏顶栏闪购}}}&tab_hide_chaojilijian={{{隐藏顶栏超级立减}}}&tab_hide_shengqianzhou={{{隐藏顶栏省钱周}}}&tab_hide_unknown={{{隐藏顶栏未知新频道}}}&tab_hide_guobu={{{隐藏顶栏国补}}}&tab_hide_double12={{{隐藏顶栏双12与大促}}}&tab_hide_fliggy={{{隐藏顶栏飞猪}}}&tab_hide_chuanda={{{隐藏顶栏穿搭}}}&tab_hide_jujia={{{隐藏顶栏居家}}}&tab_hide_meishi={{{隐藏顶栏美食}}}&tab_hide_shuma={{{隐藏顶栏数码}}}&tab_hide_xinpin={{{隐藏顶栏新品}}}&tab_hide_yundong={{{隐藏顶栏运动}}}&tab_hide_meizhuang={{{隐藏顶栏美妆}}}&tab_hide_huwai={{{隐藏顶栏户外}}}&tab_hide_muying={{{隐藏顶栏母婴}}}&tab_hide_qiche={{{隐藏顶栏汽车}}}&tab_hide_yuanchandi={{{隐藏顶栏原产地}}}&tab_hide_shepin={{{隐藏顶栏奢品}}}&tab_hide_chaowan={{{隐藏顶栏潮玩}}}&tab_hide_shuangdan={{{隐藏顶栏双旦礼遇}}}&tab_hide_chongwu={{{隐藏顶栏宠物}}}&mine_hide_coupon_card={{{隐藏我的领券中心}}}"
+        _compat.$argument: "{\"hide_home_icon_bar\":{{{隐藏首页金刚区图标栏}}},\"tab_hide_shangou\":{{{隐藏顶栏闪购}}},\"tab_hide_chaojilijian\":{{{隐藏顶栏超级立减}}},\"tab_hide_shengqianzhou\":{{{隐藏顶栏省钱周}}},\"tab_hide_unknown\":{{{隐藏顶栏未知新频道}}},\"tab_hide_guobu\":{{{隐藏顶栏国补}}},\"tab_hide_double12\":{{{隐藏顶栏双12与大促}}},\"tab_hide_fliggy\":{{{隐藏顶栏飞猪}}},\"tab_hide_chuanda\":{{{隐藏顶栏穿搭}}},\"tab_hide_jujia\":{{{隐藏顶栏居家}}},\"tab_hide_meishi\":{{{隐藏顶栏美食}}},\"tab_hide_shuma\":{{{隐藏顶栏数码}}},\"tab_hide_xinpin\":{{{隐藏顶栏新品}}},\"tab_hide_yundong\":{{{隐藏顶栏运动}}},\"tab_hide_meizhuang\":{{{隐藏顶栏美妆}}},\"tab_hide_huwai\":{{{隐藏顶栏户外}}},\"tab_hide_muying\":{{{隐藏顶栏母婴}}},\"tab_hide_qiche\":{{{隐藏顶栏汽车}}},\"tab_hide_yuanchandi\":{{{隐藏顶栏原产地}}},\"tab_hide_shepin\":{{{隐藏顶栏奢品}}},\"tab_hide_chaowan\":{{{隐藏顶栏潮玩}}},\"tab_hide_shuangdan\":{{{隐藏顶栏双旦礼遇}}},\"tab_hide_chongwu\":{{{隐藏顶栏宠物}}},\"mine_hide_coupon_card\":{{{隐藏我的领券中心}}}}"
       timeout: 15
       body_required: true
       max_size: 10485760
