@@ -11,6 +11,7 @@ export default async function (ctx) {
   }
   if (typeof globalThis.Egern === "undefined") { try { globalThis.Egern = {}; } catch (e) {} }
   globalThis.$script = globalThis.$script || { startTime: Date.now() };
+  arg.LogLevel = "off";
   globalThis.$argument = arg;
   globalThis.$request = { url: ctx.request ? ctx.request.url : "", headers: {} };
   let body = "";
@@ -20,7 +21,6 @@ export default async function (ctx) {
       new Promise((_, rej) => setTimeout(() => rej(new Error("body read timeout")), 8000)),
     ]) : "";
   } catch (e) { console.log("[meituan-waimai] read body failed: " + e); return undefined; }
-  console.log("[meituan-waimai] url=" + (ctx.request ? ctx.request.url : "") + " bodyLen=" + body.length);
   globalThis.$response = { body, status: ctx.response ? ctx.response.status : 200, headers: {} };
   let result;
   globalThis.$done = (r) => { result = r; };
