@@ -108,9 +108,6 @@ icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/meitu
 compat_arguments:
   MT_OFF: false
   WM_OFF: false
-  DP_OFF: false
-  XX_OFF: false
-  ZB_OFF: false
   # 美团外卖细开关（XinG9）：外卖·隐藏底栏神券，默认 true
   hide_tab_shenquan: true
   # 美团外卖细开关（XinG9）：外卖·隐藏我的资产，默认 true
@@ -125,6 +122,9 @@ compat_arguments:
   hide_mine_functions: false
   # 美团外卖细开关（XinG9）：外卖·隐藏我的服务，默认 false
   hide_mine_services: false
+  DP_OFF: false
+  XX_OFF: false
+  ZB_OFF: false
 
 env_schema:
   MT_OFF:
@@ -135,24 +135,6 @@ env_schema:
     default_value: "false"
   WM_OFF:
     name: "关闭美团外卖去广告"
-    options:
-      - "true"
-      - "false"
-    default_value: "false"
-  DP_OFF:
-    name: "关闭大众点评去广告"
-    options:
-      - "true"
-      - "false"
-    default_value: "false"
-  XX_OFF:
-    name: "关闭小象超市去广告"
-    options:
-      - "true"
-      - "false"
-    default_value: "false"
-  ZB_OFF:
-    name: "关闭美团众包去广告"
     options:
       - "true"
       - "false"
@@ -202,6 +184,24 @@ env_schema:
   hide_mine_services:
     name: "外卖·隐藏我的服务"
     description: "隐藏我的页我的服务模块（WM_OFF 关闭外卖去广告时本开关不生效）"
+    options:
+      - "true"
+      - "false"
+    default_value: "false"
+  DP_OFF:
+    name: "关闭大众点评去广告"
+    options:
+      - "true"
+      - "false"
+    default_value: "false"
+  XX_OFF:
+    name: "关闭小象超市去广告"
+    options:
+      - "true"
+      - "false"
+    default_value: "false"
+  ZB_OFF:
+    name: "关闭美团众包去广告"
     options:
       - "true"
       - "false"
