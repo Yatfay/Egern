@@ -63,9 +63,43 @@
 # CDB_OFF 开关因此成了空开关，一并删除（compat_arguments 与 env_schema）。
 # mitm 里的 cdb.meituan.com 保留：无条目匹配时流量原样通过；若重测后仍扫不出，
 # 下一步再怀疑该域名的证书 pinning，届时删 hostname。
+# ---- 2026-12-29 整合 XinG9 美团外卖（未推送、未真机实测）----
+# 来源：xingjiu29/Meituan-Waimai（作者 杏九，适配美团外卖 V8.89.0，2026-12-28 更新），
+#   Loon .plugin / Surge .sgmodule / QX .snippet 三格式条目一致，无 Egern 版；
+#   脚本 Meituan Waimai.js 上游直链引用（不复制、不改写），脚本内含 Egern 运行时分支
+#   （$done 的 Egern case），但 Egern 真机兼容性未验证。
+# 整合方式：保留 MT_OFF/WM_OFF/DP_OFF/XX_OFF/ZB_OFF 五总开关框架；
+#   XinG9 外卖净化全部归 WM_OFF：6 个脚本入口（协议降级/主接口/闪购/买药/必点榜/神抢手，
+#   覆盖开屏、首页弹窗/二楼/信息流、搜索热榜、频道/闪购/买药/订单详情/我的页等 30+ 场景）、
+#   QUIC/HTTPDNS 防绕过规则、2 条第三方 HTTPDNS rewrite。
+# 7 个细开关（上游 [Argument]，默认神券/资产/钱包/推荐开、收藏/功能/服务关）映射为
+#   compat_arguments + env_schema 子开关，经主接口脚本条目的
+#   arguments._compat.$argument 以 query 串传给上游脚本（脚本按字符串 true/false 解析，
+#   未替换的 {{{...}}} 占位符会回落脚本内默认值，与此处默认一致）。
+#   arguments 字段未见于 Egern 官方 scriptings 文档页，写法取自 Script-Hub/DualSubs 的
+#   Egern 模块先例，未真机验证；若不生效，细开关只停留在默认值，其余净化不受影响。
+# 与现版条目的冲突裁决：
+# - wmapi 开屏三接口（loadInfo/openscreen/startpicture）原 WM 粗 reject 收窄为非 v7 版本，
+#   v7 交 XinG9 主接口脚本净化响应（保留非广告字段），不再整接口拒绝。
+# - portal-portm horn_ios 原 MT reject-dict 收窄排除 /mergeRequest，该路径交 XinG9
+#   协议降级脚本改 shark_config（h.meituan.com 同路径一并纳入）；WM_OFF 关闭时
+#   mergeRequest 原样放行，不再返回 {}。
+# - sqt marketingResource/show 原 MT reject 保留，与 XinG9 神抢手脚本重叠：
+#   MT 开时该路径先被 reject、脚本该分支不触发；神抢手其余两路径（marketingPopup/takeout、
+#   rewardBanner）由脚本净化。
+# - XinG9 规则中与现版 MT 规则重叠的（mads、httpdns 系列、dnspod、103.37.155.60）
+#   仍以 WM_OFF 复制一份，保证只关 MT_OFF 时外卖防绕过不失效；shark-mt/shark-default/
+#   shark.dianping、meituan.com 全域 QUIC 拒绝为上游原样，范围宽于外卖 App 本身。
+# - XinG9 的 AND 规则「waimai.meituan.com + QUIC」被「meituan.com + QUIC」完全覆盖，删。
+# - XinG9 rewrite 中 httpdns 域、mads/mtwmadlog、103.37.155.60/fetch 已被现版域规则/
+#   IP 规则/DP rewrite 覆盖，删；只新增百度/阿里第三方 HTTPDNS 两条（http 明文，不入 MITM）。
+# - MITM 只补脚本实际命中的 h/scapi.waimai/hcapi.waimai/i.waimai 四域；上游 MITM 里的
+#   mads/httpdns 系列已被域规则整域 REJECT，不入 MITM。
+# 未实测：Egern 真机导入、6 脚本触发与响应净化效果、细开关传参、QUIC/HTTPDNS 防绕过
+#   是否影响外卖正常下单、map_locals 的 disabled（沿用现版推断）。测试前先清外卖缓存。
 name: 美团系去广告
-description: 去除美团、美团外卖、大众点评、小象超市与美团众包的开屏、信息流与推广广告；某些 App 需清除缓存或重装才生效。各 App 去广告可单独开关，默认全开。
-author: 奶思, zirawell
+description: 去除美团、美团外卖（XinG9 净化：开屏/首页/搜索/频道/闪购/买药/订单/我的页，含底栏神券与我的页 7 个细开关）、大众点评、小象超市与美团众包的开屏、信息流与推广广告；某些 App 需清除缓存或重装才生效。各 App 去广告可单独开关，默认全开。
+author: 奶思, zirawell, 杏九
 homepage: https://github.com/Yatfay/Egern
 icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/meituan.png
 
@@ -77,6 +111,20 @@ compat_arguments:
   DP_OFF: false
   XX_OFF: false
   ZB_OFF: false
+  # 美团外卖细开关（XinG9）：外卖·隐藏底栏神券，默认 true
+  hide_tab_shenquan: true
+  # 美团外卖细开关（XinG9）：外卖·隐藏我的资产，默认 true
+  hide_mine_assets: true
+  # 美团外卖细开关（XinG9）：外卖·隐藏我的钱包，默认 true
+  hide_mine_wallet: true
+  # 美团外卖细开关（XinG9）：外卖·隐藏我的更多推荐，默认 true
+  hide_mine_recommend: true
+  # 美团外卖细开关（XinG9）：外卖·隐藏我的收藏，默认 false
+  hide_mine_favorite: false
+  # 美团外卖细开关（XinG9）：外卖·隐藏我的功能，默认 false
+  hide_mine_functions: false
+  # 美团外卖细开关（XinG9）：外卖·隐藏我的服务，默认 false
+  hide_mine_services: false
 
 env_schema:
   MT_OFF:
@@ -105,6 +153,55 @@ env_schema:
     default_value: "false"
   ZB_OFF:
     name: "关闭美团众包去广告"
+    options:
+      - "true"
+      - "false"
+    default_value: "false"
+  hide_tab_shenquan:
+    name: "外卖·隐藏底栏神券"
+    description: "隐藏首页底部导航栏神券标签（WM_OFF 关闭外卖去广告时本开关不生效）"
+    options:
+      - "true"
+      - "false"
+    default_value: "true"
+  hide_mine_assets:
+    name: "外卖·隐藏我的资产"
+    description: "隐藏我的页我的资产模块（WM_OFF 关闭外卖去广告时本开关不生效）"
+    options:
+      - "true"
+      - "false"
+    default_value: "true"
+  hide_mine_wallet:
+    name: "外卖·隐藏我的钱包"
+    description: "隐藏我的页我的钱包模块（WM_OFF 关闭外卖去广告时本开关不生效）"
+    options:
+      - "true"
+      - "false"
+    default_value: "true"
+  hide_mine_recommend:
+    name: "外卖·隐藏我的更多推荐"
+    description: "隐藏我的页更多推荐模块（WM_OFF 关闭外卖去广告时本开关不生效）"
+    options:
+      - "true"
+      - "false"
+    default_value: "true"
+  hide_mine_favorite:
+    name: "外卖·隐藏我的收藏"
+    description: "隐藏我的页我的收藏模块（WM_OFF 关闭外卖去广告时本开关不生效）"
+    options:
+      - "true"
+      - "false"
+    default_value: "false"
+  hide_mine_functions:
+    name: "外卖·隐藏我的功能"
+    description: "隐藏我的页我的功能模块（WM_OFF 关闭外卖去广告时本开关不生效）"
+    options:
+      - "true"
+      - "false"
+    default_value: "false"
+  hide_mine_services:
+    name: "外卖·隐藏我的服务"
+    description: "隐藏我的页我的服务模块（WM_OFF 关闭外卖去广告时本开关不生效）"
     options:
       - "true"
       - "false"
@@ -181,6 +278,261 @@ rules:
       policy: REJECT
       no_resolve: true
       disabled: {{{MT_OFF}}}
+  # ---- 美团外卖（XinG9）：广告/追踪域、QUIC 与 HTTPDNS 防绕过 ----
+  - domain:
+      match: mads.meituan.com
+      policy: REJECT
+      disabled: {{{WM_OFF}}}
+  - domain:
+      match: shark.dianping.com
+      policy: REJECT
+      disabled: {{{WM_OFF}}}
+  - domain:
+      match: shark-wm.meituan.com
+      policy: REJECT
+      disabled: {{{WM_OFF}}}
+  - domain:
+      match: shark-wm.sankuai.com
+      policy: REJECT
+      disabled: {{{WM_OFF}}}
+  - domain:
+      match: shark-mt.meituan.com
+      policy: REJECT
+      disabled: {{{WM_OFF}}}
+  - domain:
+      match: shark-default.meituan.com
+      policy: REJECT
+      disabled: {{{WM_OFF}}}
+  - domain:
+      match: mquic-mt.meituan.com
+      policy: REJECT
+      disabled: {{{WM_OFF}}}
+  - domain:
+      match: mquic-default.meituan.com
+      policy: REJECT
+      disabled: {{{WM_OFF}}}
+  - domain:
+      match: httpdns.meituan.com
+      policy: REJECT
+      disabled: {{{WM_OFF}}}
+  - domain:
+      match: httpdnsvip.meituan.com
+      policy: REJECT
+      disabled: {{{WM_OFF}}}
+  - domain:
+      match: httpdnsmultiapi.meituan.com
+      policy: REJECT
+      disabled: {{{WM_OFF}}}
+  - domain:
+      match: httpdnsmultiapivip.meituan.com
+      policy: REJECT
+      disabled: {{{WM_OFF}}}
+  - domain:
+      match: dnspod.meituan.httpdns.qcloud.com
+      policy: REJECT
+      disabled: {{{WM_OFF}}}
+  - domain:
+      match: dnspod.meituan.httpdns.start.qcloud.com
+      policy: REJECT
+      disabled: {{{WM_OFF}}}
+  # QUIC 防绕过：mquic 子域与 meituan.com 全域 QUIC（上游原样，含美团 App 流量）
+  - and:
+      match:
+        - domain_suffix:
+            match: meituan.com
+        - domain_keyword:
+            match: mquic-
+      policy: REJECT
+      disabled: {{{WM_OFF}}}
+  - and:
+      match:
+        - domain_suffix:
+            match: meituan.com
+        - protocol:
+            match: quic
+      policy: REJECT
+      disabled: {{{WM_OFF}}}
+  # 非 HTTPS 的 443 流量（疑似 QUIC/私有协议绕过 MITM）拒绝，迫使回落 HTTPS
+  - and:
+      match:
+        - domain:
+            match: wmapi.meituan.com
+        - dest_port:
+            match: "443"
+        - not:
+            match:
+              protocol:
+                match: https
+      policy: REJECT
+      disabled: {{{WM_OFF}}}
+  - and:
+      match:
+        - domain_suffix:
+            match: waimai.meituan.com
+        - dest_port:
+            match: "443"
+        - not:
+            match:
+              protocol:
+                match: https
+      policy: REJECT
+      disabled: {{{WM_OFF}}}
+  # HTTPDNS 服务器 IP（防绕过，no_resolve）
+  - ip_cidr:
+      match: 103.63.160.60/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 103.63.160.61/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 103.63.160.64/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 103.63.160.65/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 103.63.160.69/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 101.50.8.60/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 101.50.8.62/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 101.50.8.64/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 101.50.8.65/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 103.37.152.97/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 103.37.152.224/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 103.37.155.60/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 103.37.155.77/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 103.202.146.30/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 203.76.217.49/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 203.76.217.51/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 203.76.217.241/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 203.76.217.243/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 119.29.48.215/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 42.193.128.160/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 203.76.217.163/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 113.45.175.45/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 202.90.108.60/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 202.90.110.47/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr:
+      match: 119.29.126.181/32
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr6:
+      match: "2405:1480:3000:303b::303b/128"
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr6:
+      match: "2405:1480:3000:303c::303c/128"
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr6:
+      match: "2405:1480:3000:303f::303f/128"
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr6:
+      match: "2405:1480:3000:400b::400b/128"
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr6:
+      match: "2405:1480:1000:3::1e/128"
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
+  - ip_cidr6:
+      match: "2405:1480:2000:3::5/128"
+      policy: REJECT
+      no_resolve: true
+      disabled: {{{WM_OFF}}}
   # ---- 大众点评 ----
   - domain:
       match: r.dianping.com
@@ -257,10 +609,18 @@ url_rewrites:
     location: http://reject/
     disabled: {{{MT_OFF}}}
   # ---- 美团外卖 ----
-  - match: '^https?:\/\/wmapi\.meituan\.com\/api\/v\d+\/(?:loadInfo|openscreen|startpicture)'
+  # 开屏三接口 v7 交 XinG9 主接口脚本净化，此处只粗拦非 v7 版本（防接口升版后漏放）
+  - match: '^https?:\/\/wmapi\.meituan\.com\/api\/v(?!7\/)\d+\/(?:loadInfo|openscreen|startpicture)'
     location: http://reject/
     disabled: {{{WM_OFF}}}
   - match: '^https?:\/\/p\d\.meituan\.net\/cell'
+    location: http://reject/
+    disabled: {{{WM_OFF}}}
+  # 第三方 HTTPDNS（XinG9，http 明文）：百度/阿里 HTTPDNS 查询，防绕过本地 DNS
+  - match: '^http:\/\/httpdns\.baidubce\.com\/v4\/resolve\?.*account_id=123697'
+    location: http://reject/
+    disabled: {{{WM_OFF}}}
+  - match: '^http:\/\/resolvers-cn\.httpdns\.aliyuncs\.com\/185740\/'
     location: http://reject/
     disabled: {{{WM_OFF}}}
   # ---- 大众点评 ----
@@ -347,7 +707,8 @@ url_rewrites:
   - match: '^http:\/\/59\.82\.113\.10\/amdc\/mobileDispatch\?appkey=213807&'
     location: http://reject-dict/
     disabled: {{{MT_OFF}}}
-  - match: '^https?:\/\/portal-portm\.meituan\.com\/horn_ios'
+  # horn_ios 其余路径返回空 JSON；/mergeRequest 排除，交 XinG9 协议降级脚本（WM_OFF）
+  - match: '^https?:\/\/portal-portm\.meituan\.com\/horn_ios(?!\/mergeRequest)'
     location: http://reject-dict/
     disabled: {{{MT_OFF}}}
   - match: '^https?:\/\/mall\.meituan\.com\/api\/c\/homepage\/splash'
@@ -429,6 +790,58 @@ scriptings:
       timeout: 20
       max_size: 10485760
 
+  # ---- 美团外卖（XinG9，上游脚本直链，未真机实测）----
+  - http_response:
+      name: 美团外卖协议降级
+      match: '^https?:\/\/(?:portal-portm|h)\.meituan\.com\/horn_ios\/mergeRequest'
+      script_url: 'https://raw.githubusercontent.com/xingjiu29/Meituan-Waimai/refs/heads/main/Meituan%20Waimai.js'
+      disabled: {{{WM_OFF}}}
+      body_required: true
+      timeout: 15
+      max_size: 10485760
+  - http_response:
+      name: 美团外卖主接口净化
+      match: '^https?:\/\/wmapi\.meituan\.com\/api\/(?:v7\/(?:openscreen|startpicture|loadInfo|poi\/search\/home\/hotlabelandhistory|poi\/order\/recommedproduct)|v6\/(?:home\/(?:bottom\/(?:tabs|resources)|topbuoy|sidebar|second\/floor|feeds\/(?:rcmdboard|tabs|mainlist)|pickup\/(?:header|list))|channel\/feeds\/(?:rcmd|tabs|list)|task\/mvpcoupon\/valid)|dsp\/getwindows|home\/message\/entrance|chat\/v1\/chatbot|search\/guide\/ranks|v13\/search\/promotionwords|v12\/order\/status|v1\/wmorder\/wmOrderDetailFeed|crossShopPurchase\/detailPage|v8\/(?:act\/getinfo|order\/getuserorders)|v10\/user\/functions\/list|shop\/common\/feed)(?:\?|$)'
+      script_url: 'https://raw.githubusercontent.com/xingjiu29/Meituan-Waimai/refs/heads/main/Meituan%20Waimai.js'
+      arguments:
+        _compat.$argument: "hide_tab_shenquan={{{hide_tab_shenquan}}}&hide_mine_assets={{{hide_mine_assets}}}&hide_mine_wallet={{{hide_mine_wallet}}}&hide_mine_recommend={{{hide_mine_recommend}}}&hide_mine_favorite={{{hide_mine_favorite}}}&hide_mine_functions={{{hide_mine_functions}}}&hide_mine_services={{{hide_mine_services}}}"
+      disabled: {{{WM_OFF}}}
+      body_required: true
+      timeout: 15
+      max_size: 10485760
+  - http_response:
+      name: 美团外卖闪购净化
+      match: '^https?:\/\/scapi\.waimai\.meituan\.com\/api\/(?:v1\/(?:vision\/(?:page|modules)\/sc-native-home2|activity\/(?:banner|dialog))|v12\/poi\/supermarket\/channelpage)(?:\?|$)'
+      script_url: 'https://raw.githubusercontent.com/xingjiu29/Meituan-Waimai/refs/heads/main/Meituan%20Waimai.js'
+      disabled: {{{WM_OFF}}}
+      body_required: true
+      timeout: 15
+      max_size: 10485760
+  - http_response:
+      name: 美团外卖买药净化
+      match: '^https?:\/\/hcapi\.waimai\.meituan\.com\/storm\/bridge\/drug-home-page\/(?:vision-v2|feeds|poi-list-v2)(?:\?|$)'
+      script_url: 'https://raw.githubusercontent.com/xingjiu29/Meituan-Waimai/refs/heads/main/Meituan%20Waimai.js'
+      disabled: {{{WM_OFF}}}
+      body_required: true
+      timeout: 15
+      max_size: 10485760
+  - http_response:
+      name: 美团外卖必点榜净化
+      match: '^https?:\/\/i\.waimai\.meituan\.com\/i\/must-try\/(?:poi_list|common_info)(?:\?|$)'
+      script_url: 'https://raw.githubusercontent.com/xingjiu29/Meituan-Waimai/refs/heads/main/Meituan%20Waimai.js'
+      disabled: {{{WM_OFF}}}
+      body_required: true
+      timeout: 15
+      max_size: 10485760
+  - http_response:
+      name: 美团外卖神抢手净化
+      match: '^https?:\/\/sqt\.meituan\.com\/(?:s\/gateway\/mweb\/api\/(?:marketingPopup\/takeout|marketingResource\/show)|booking\/api\/marketing\/rewardBanner)(?:\?|$)'
+      script_url: 'https://raw.githubusercontent.com/xingjiu29/Meituan-Waimai/refs/heads/main/Meituan%20Waimai.js'
+      disabled: {{{WM_OFF}}}
+      body_required: true
+      timeout: 15
+      max_size: 10485760
+
 mitm:
   hostnames:
     - 103.37.155.60
@@ -439,6 +852,9 @@ mitm:
     - cdb.meituan.com
     - ddplus.meituan.net
     - flowplus.meituan.net
+    - h.meituan.com
+    - hcapi.waimai.meituan.com
+    - i.waimai.meituan.com
     - img.meituan.net
     - mall.meituan.com
     - mapi.dianping.com
@@ -460,6 +876,7 @@ mitm:
     - portal-portm.meituan.com
     - rms.meituan.com
     - s3plus.meituan.net
+    - scapi.waimai.meituan.com
     - sqt.meituan.com
     - w.meituan.net
     - web.meituan.com
