@@ -103,6 +103,13 @@ description: 美团去广告与净化；部分规则需清缓存或重装 App �
 author: 奶思, zirawell, 杏九
 homepage: https://github.com/Yatfay/Egern
 icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/meituan.png
+compat_arguments:
+  "灵珑图片拦截": "true"
+compat_arguments_schema:
+  "灵珑图片拦截":
+    name: "灵珑图片拦截"
+    default_value: "true"
+    options: ["true", "false"]
 rules:
   # ---- 美团：广告 / 统计 / 日志 / HTTPDNS ----
   - domain_suffix:
@@ -224,11 +231,13 @@ scriptings:
   - http_response:
       name: 美团灵珑图片
       match: '^https?:\/\/p\d\.meituan\.net\/linglong\/'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/meituan.js'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/meituan.js?v=2'
       body_required: true
       binary_body: true
       timeout: 20
       max_size: 10485760
+      env:
+        linglong_img: "{{{灵珑图片拦截}}}"
   # 大众点评图片：按请求头判断广告请求，可用 关闭大众点评脚本 总开关关闭（Ad-Cleaner 新版逻辑，只看 m-shark-traceid）
 mitm:
   hostnames:

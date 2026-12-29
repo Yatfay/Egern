@@ -3,16 +3,39 @@ description: 按奶思 DiDiChuxing.lpx 纯净口径，仅三处生效。需清�
 author: 奶思
 homepage: https://github.com/fmz200/wool_scripts
 icon: https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/DiDiChuxing.png
+# 分组开关（2026-12-29 新增，compat 双声明真 Toggle）：默认 false = 该组拦截/净化开启（与改动前一致），
+# 开关拨到 true 经 disabled: {{{中文键}}} 占位替换停用该组全部条目；模块启用开关仍为总开关。
+# MITM hostnames 不随分组开关变化。
+compat_arguments:
+  "关闭滴滴活动接口拦截": "false"
+  "关闭滴滴我的页卡片净化": "false"
+  "关闭滴滴通用接口区块净化": "false"
+compat_arguments_schema:
+  "关闭滴滴活动接口拦截":
+    name: "关闭滴滴活动接口拦截"
+    default_value: "false"
+    options: ["true", "false"]
+  "关闭滴滴我的页卡片净化":
+    name: "关闭滴滴我的页卡片净化"
+    default_value: "false"
+    options: ["true", "false"]
+  "关闭滴滴通用接口区块净化":
+    name: "关闭滴滴通用接口区块净化"
+    default_value: "false"
+    options: ["true", "false"]
 url_rewrites:
   - match: '^https?:\/\/hd\.xiaojukeji\.com\/d'
     location: 'http://reject-dict/'
+    disabled: {{{关闭滴滴活动接口拦截}}}
 body_rewrites:
   - response_jq:
       match: '^https?:\/\/common\.diditaxi\.com\.cn\/common\/v\d\/usercenter\/me'
       filter: 'if type == "object" and (.data | type) == "object" and (.data.cards | type) == "array" then .data.cards |= map(select((.title // "") as $t | ["天天领福利","金融服务","更多服务","企业服务","安全中心"] | index($t) | not) | if .tag == "wallet" then (if (.items | type) == "array" then .items |= map(select(.title == "优惠券")) else . end) | (if .card_type == 4 and (.bottom_items | type) == "array" then .bottom_items |= map(select(.title == "省钱套餐" or .title == "天天神券")) else . end) else . end) else . end'
+      disabled: {{{关闭滴滴我的页卡片净化}}}
   - response_jq:
       match: '^https?:\/\/common\.diditaxi\.com\.cn\/common\/v5'
       filter: 'if type == "object" and (.data | type) == "object" and (.data.sections | type) == "array" then .data.sections |= map(select((.sectionId // "") as $s | ["center_v2","head_v2","core_function"] | index($s))) else . end'
+      disabled: {{{关闭滴滴通用接口区块净化}}}
 mitm:
   hostnames:
     - hd.xiaojukeji.com

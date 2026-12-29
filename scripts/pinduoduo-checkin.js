@@ -3,6 +3,8 @@
 // 由 Quantumult X 格式改写：$prefs->$ctx.storage、$notify->ctx.notify、
 // $task.fetch->ctx.http、$request->ctx.request、$done->return。业务逻辑完整保留。
 // 入口双模式：http_request 时抓 CK 存 storage；schedule 时执行打卡+消费券点亮。
+// env 真开关（模块 compat 样板参数经 scripting env 注入 ctx.env，默认 true 与原行为一致）：notify 通知（含 CK 捕获通知）/
+//   coupon_light 消费券点亮 / skip_draw_day 抽奖日跳过（关=抽奖日尝试普通打卡，is_draw 仍为 false 不自动抽奖）。
 
 export default async function (ctx) {
 
@@ -11,6 +13,10 @@ const PDD_STATE_KEY = "pdd_qx_state_v1";
 const PDD_API_BASE = "https://m.pinduoduo.net/proxy/api/api";
 const PDD_DEFAULT_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Model/iPhone15,3 phh_ios_version/8.35.0 phh_ios_build/202612071710 pversion/0";
 const PDD_PAGE_URL = "https://m.pinduoduo.net/tandy_vase.html?__rp_name=xbrand_points_landing&_pdd_fs=1&_pdd_tc=ffffff&_pdd_sbs=1&access_from=home&anchor_module=point_sign_module";
+const pddEnvOn = (k) => { const v = ctx.env && ctx.env[k]; return v !== false && v !== "false"; };
+const PDD_NOTIFY = pddEnvOn("notify");
+const PDD_COUPON_LIGHT = pddEnvOn("coupon_light");
+const PDD_SKIP_DRAW_DAY = pddEnvOn("skip_draw_day");
 
 function pddHeader(headers, name) {
     if (headers && typeof headers.get === "function") {
@@ -40,6 +46,7 @@ function pddSave(state) {
 }
 
 function pddNotify(title, body) {
+    if (!PDD_NOTIFY) return;
     ctx.notify({ title: PDD_NAME, subtitle: title, body: body || "" });
 }
 
@@ -400,14 +407,23 @@ async function pddSignCron() {
         pddSave(st);
         return;
     }
-    if (before.state === "draw") {
+    if (before.state === "draw" && PDD_SKIP_DRAW_DAY) {
         pddNotify("今日为打卡抽奖日", "已跳过，不自动抽奖" + (pddSummary(before) ? "\n" + pddSummary(before) : ""));
         st.lastRunDate = pddToday();
         st.lastResult = "draw";
         pddSave(st);
         return;
     }
-    if (before.state !== "can") {
+    if (before.state === "draw" && (before.status === 1 || before.status === 3)) {
+        // skip_draw_day=false 且抽奖日已打卡：按已打卡处理，不重复签到
+        pddNotify("今日已打卡", pddSummary(before) || "明日可继续打卡");
+        st.lastRunDate = pddToday();
+        st.lastResult = "signed";
+        pddSave(st);
+        return;
+    }
+    // skip_draw_day=false 且抽奖日未打卡（status=0）：落到下方普通打卡（is_draw=false，不自动抽奖）
+    if (before.state !== "can" && !(before.state === "draw" && before.status === 0)) {
         pddNotify("今日暂不可打卡", (before.hasSignModule ? "未找到可打卡状态" : "页面未返回打卡模块") + (pddSummary(before) ? "\n" + pddSummary(before) : ""));
         st.lastRunDate = pddToday();
         st.lastResult = "unknown";
@@ -803,6 +819,10 @@ async function pddCron() {
     pddAuthFailed = false;
     await pddSignCron();
     if (pddAuthFailed) return;
+    if (!PDD_COUPON_LIGHT) {
+        pddLog("消费券点亮已关闭（coupon_light=false），跳过");
+        return;
+    }
     try {
         await pddLightUpCron();
     } catch (e) {

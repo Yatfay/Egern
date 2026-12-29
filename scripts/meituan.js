@@ -7,7 +7,14 @@
 // 注意：原脚本是挂在 http-response 上的 response 脚本，这里保持同样的挂载方式，
 // 只用 ctx.request 的 URL 与请求头做判断，不读响应体。
 // 2026-11-27：DP_SCRIPT 开关已并入模块的 DP_OFF 总开关，脚本内不再判断。
+// 2026-12-29：env 开关 linglong_img（美团灵珑图片拦截，默认 true）/ dp_img（点评图片拦截，默认 true），
+// 两模块共用本脚本但各只声明本键，未声明键在脚本内默认 true 且只门控对应分支，互不干扰。
 
+function envBool(ctx, key, def) {
+  const v = ctx.env ? ctx.env[key] : undefined;
+  if (v === undefined || v === null || v === '') return def;
+  return String(v) === 'true' || v === true;
+}
 function hasHeader(headers, name) {
   return headers ? headers.has(name) : false;
 }
@@ -64,7 +71,13 @@ function dianpingImage(ctx) {
 
 export default async function (ctx) {
   const url = ctx.request.url;
-  if (url.includes('/linglong/')) return meituanLinglong(ctx);
-  if (url.includes('/dpmobile/') || url.includes('/goodsawardpic/')) return dianpingImage(ctx);
+  if (url.includes('/linglong/')) {
+    if (!envBool(ctx, 'linglong_img', true)) return undefined;
+    return meituanLinglong(ctx);
+  }
+  if (url.includes('/dpmobile/') || url.includes('/goodsawardpic/')) {
+    if (!envBool(ctx, 'dp_img', true)) return undefined;
+    return dianpingImage(ctx);
+  }
   return undefined;
 }

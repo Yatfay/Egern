@@ -4,14 +4,32 @@ description: 京东金融去广告与净化；部分规则需清缓存或重装 
 author: zbsdsb, zirawell, 奶思, 树先生
 homepage: https://github.com/Yatfay/Egern
 icon: https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8e/41/6c/8e416ce2-73ab-9903-8435-87a113603e5b/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
+# 分组开关（2026-12-29 新增，compat 双声明真 Toggle）：默认 false = 该组拦截/净化开启（与改动前一致），
+# 开关拨到 true 经 disabled: {{{中文键}}} 占位替换停用该组全部条目；模块启用开关仍为总开关。
+# map_locals 的 disabled 未见官方文档、按其余条目模式推断，待真机验证；MITM hostnames 不随分组开关变化。
+compat_arguments:
+  "关闭京东金融开屏与首页拦截": "false"
+  "关闭京东金融第三方广告拦截": "false"
+compat_arguments_schema:
+  "关闭京东金融开屏与首页拦截":
+    name: "关闭京东金融开屏与首页拦截"
+    default_value: "false"
+    options: ["true", "false"]
+  "关闭京东金融第三方广告拦截":
+    name: "关闭京东金融第三方广告拦截"
+    default_value: "false"
+    options: ["true", "false"]
 url_rewrites:
   - match: '^https?://ms\.jr\.jd\.com/gw/generic/aladdin/(?:new)?na/m/(?:getLoadingPicture|getPageMutilDataForHomePage|getTopCard|getBottomNavigation)'
     location: http://reject/
+    disabled: {{{关闭京东金融开屏与首页拦截}}}
   # 京东金融第三方广告 SDK（fmz200 @2026-11-11）
   - match: '^https?://appconf\.mail\.163\.com/mmad/'
     location: http://reject/
+    disabled: {{{关闭京东金融第三方广告拦截}}}
   - match: '^https?://support\.you\.163\.com/xhr/boot/getBootMedia\.json'
     location: http://reject/
+    disabled: {{{关闭京东金融第三方广告拦截}}}
 
 map_locals:
   - match: '^https?://m\.360buyimg\.com/mobilecms/s1125x2436_jfs/'
@@ -19,18 +37,21 @@ map_locals:
     headers:
       Content-Type: text/plain
     body: ''
+    disabled: {{{关闭京东金融开屏与首页拦截}}}
   # 京东开屏图 m9 域名（ishowshu/qx jd.snippet @2026-12-05，作者 树先生；2026-12-18 上游同步新增）
   - match: '^https?://ms\.jr\.jd\.com/gw/generic/base/(?:new)?na/m/adInfo'
     status_code: 200
     headers:
       Content-Type: text/plain
     body: ''
+    disabled: {{{关闭京东金融开屏与首页拦截}}}
   # 京东金融开屏图列表：返回空 JSON（zirawell @2026-05-09）
   - match: '^https?://ms\.jr\.jd\.com/gw/generic/app/(?:new)?na/m/getLaunchImageList'
     status_code: 200
     headers:
       Content-Type: application/json
     body: '{}'
+    disabled: {{{关闭京东金融开屏与首页拦截}}}
 
 mitm:
   hostnames:

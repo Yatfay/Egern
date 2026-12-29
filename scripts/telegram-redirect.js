@@ -15,7 +15,8 @@ const SCHEME = {
   Lingogram: "lingo",
 };
 
-// 放行不跳转的特殊首段路径 (邀请/贴纸/分享单独处理, 其余原样打开)
+// 放行不跳转的特殊首段路径 (邀请/贴纸/分享单独处理, 其余原样打开);
+// pass_invite 开关(默认 false)开启时这些路径也跳转: 通用 scheme://首段/余段?查询 转换, 客户端是否接住因客户端而异
 const PASS = new Set([
   "addemoji", "addlist", "addstyle", "addtheme", "auction", "auth",
   "boost", "call", "confirmphone", "contact", "giftcode", "invoice",
@@ -30,7 +31,7 @@ function qval(qs, key) {
   try { return decodeURIComponent(m[1].replace(/\+/g, "%20")); } catch (e) { return m[1]; }
 }
 
-function deeplink(s, path, qs) {
+function deeplink(s, path, qs, passInvite) {
   const p = path.split("/").filter(Boolean);
   if (!p[0]) return "";
   const head = p[0].toLowerCase();
@@ -41,7 +42,11 @@ function deeplink(s, path, qs) {
   if (head === "share" && p[1] === "url") {
     return `${s}://msg_url?url=${encodeURIComponent(qval(qs, "url"))}&text=${encodeURIComponent(qval(qs, "text"))}`;
   }
-  if (PASS.has(head) || head === "share" || head === "joinchat" || head === "addstickers") return "";
+  if (PASS.has(head)) {
+    if (!passInvite) return "";
+    return `${s}://${head}` + (p.length > 1 ? "/" + p.slice(1).map(encodeURIComponent).join("/") : "") + (qs ? `?${qs}` : "");
+  }
+  if (head === "share" || head === "joinchat" || head === "addstickers") return "";
 
   // 公开用户名校验 (与单客户端模块正则一致)
   if (!/^[A-Za-z][A-Za-z0-9_]{2,30}[A-Za-z0-9]$/.test(p[0])) return "";
@@ -69,7 +74,8 @@ export default async function (ctx) {
   const path = qi < 0 ? tail : tail.slice(0, qi);
   const qs = qi < 0 ? "" : tail.slice(qi + 1);
 
-  const loc = deeplink(scheme, path, qs);
+  const passInvite = ctx.env && (ctx.env.pass_invite === true || String(ctx.env.pass_invite) === "true");
+  const loc = deeplink(scheme, path, qs, passInvite);
   if (!loc) return;
 
   return ctx.respond({

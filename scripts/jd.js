@@ -3,9 +3,16 @@
 // 融合：zirawell R-Store jd.js（2026-05-20）的 readCustomSurfaceList 底部导航过滤与订单页细节清理
 // 适配京东 App 15.9.50+ 新协议：响应体可能整体 base64 编码；无广告可清时原样放行
 // Egern 运行时：export default async (ctx)，ctx.response.text() 读响应体，return { body } 改写，不返回即透传
+// env 真开关（模块 compat 样板参数经 scripting env 注入 ctx.env，默认 true 与原行为一致）：hide_splash 开屏 / home_floor 首页楼层 /
+//   mine_tools 我的页工具栏精简 / bottom_nav 底部导航保留项。声明式规则不受子开关控制。
 
 export default async function(ctx) {
   const url = ctx.request.url;
+  const envOn = (k) => { const v = ctx.env && ctx.env[k]; return v !== false && v !== 'false'; };
+  const HIDE_SPLASH = envOn('hide_splash');
+  const HOME_FLOOR = envOn('home_floor');
+  const MINE_TOOLS = envOn('mine_tools');
+  const BOTTOM_NAV = envOn('bottom_nav');
   if (!/^https?:\/\/api\.m\.jd\.(com|hk)\/client\.action/.test(url)) return;
   const body = await ctx.response.text();
   if (!body || typeof body !== 'string') return;
@@ -117,7 +124,7 @@ export default async function(ctx) {
         if (Array.isArray(d.commonTips) && d.commonTips.length) { d.commonTips = []; changed = true; }
         if (Array.isArray(d.commonWindows) && d.commonWindows.length) { d.commonWindows = []; changed = true; }
         if (d.floatLayer !== undefined) { delete d.floatLayer; changed = true; }
-      } else if (f.mId === 'iconToolFloor' && d && typeof d === 'object' && Array.isArray(d.nodes)) {
+      } else if (MINE_TOOLS && f.mId === 'iconToolFloor' && d && typeof d === 'object' && Array.isArray(d.nodes)) {
         // 我的页：底部工具栏只留常用入口
         for (let gi = 0; gi < d.nodes.length; gi++) {
           if (Array.isArray(d.nodes[gi]) && d.nodes[gi].length) {
@@ -165,18 +172,18 @@ export default async function(ctx) {
     let changed = false;
 
     // 开屏广告（start / startup 完整配置）
-    if (Array.isArray(p.images)) {
+    if (HIDE_SPLASH && Array.isArray(p.images)) {
       if (p.images.length) { p.images = []; changed = true; }
       if (p.showTimesDaily !== undefined) { p.showTimesDaily = 0; changed = true; }
     }
 
     // 首页配置 welcomeHome
-    if (Array.isArray(p.floorList) && p.floorList.length) {
+    if (HOME_FLOOR && Array.isArray(p.floorList) && p.floorList.length) {
       const before = p.floorList.length;
       p.floorList = p.floorList.filter(i => !(i && HOMEFLOOR_DEL.indexOf(i.type) !== -1));
       if (p.floorList.length !== before) changed = true;
     }
-    if (Array.isArray(p.webViewFloorList) && p.webViewFloorList.length) {
+    if (HOME_FLOOR && Array.isArray(p.webViewFloorList) && p.webViewFloorList.length) {
       p.webViewFloorList = [];
       changed = true;
     }
@@ -242,8 +249,8 @@ export default async function(ctx) {
   }
 
   let changed = cleanPayload(target);
-  if (cleanNav(obj)) changed = true;
-  if (target !== obj && cleanNav(target)) changed = true;
+  if (BOTTOM_NAV && cleanNav(obj)) changed = true;
+  if (BOTTOM_NAV && target !== obj && cleanNav(target)) changed = true;
 
   if (!changed) return;
   return { body: isB64 ? b64EncodeStr(JSON.stringify(obj)) : JSON.stringify(obj) };

@@ -7,6 +7,8 @@
 // 样板参数（由模块 compat_arguments 传入，true/false 字符串）：
 //   MY / DT / FX：隐藏底部漫游 / 笔记 / 发现标签
 //   PRGG / PRRK / PRDRD / PRSCVPT / PRST / PRRR / HMPR / PRMST / PRCN：隐藏首页各区块
+//   clean_comments：评论区净化开关（默认 true，关则保留评论装饰字段）
+//   LogLevel：日志级别下拉（info/off/error/warn/debug/all，默认 info，与 Yu9191 版一致）
 
 const EAPI_KEY = new TextEncoder().encode('e82ckenh8dichen8');
 
@@ -165,7 +167,19 @@ const TAB_TITLE = { MY: '漫游', DT: '笔记', FX: '发现' };
 function envBool(ctx, key, def) {
   const v = ctx.env ? ctx.env[key] : undefined;
   if (v === undefined || v === null || v === '') return def;
-  return String(v) === 'true';
+  return String(v) === 'true' || v === true;
+}
+// ---------- 日志（LogLevel：off / error / warn / info / debug / all，默认 info，同 Yu9191 版） ----------
+const LOG_LEVELS = { off: 0, error: 1, warn: 2, info: 3, debug: 4, all: 5 };
+let logLevel = 3;
+function log(level, msg) {
+  if ((LOG_LEVELS[level] ?? 3) > logLevel) return;
+  try {
+    if (typeof console === 'undefined') return;
+    if (level === 'error') console.error('[WYY] ' + msg);
+    else if (level === 'warn') console.warn('[WYY] ' + msg);
+    else console.log('[WYY] ' + msg);
+  } catch (e) { /* 日志失败不影响主流程 */ }
 }
 // 首页保留的区块：开关为 true 表示隐藏该区块
 function keepCodes(ctx) {
@@ -207,13 +221,13 @@ function clearGreeting(blocks) {
   }
 }
 
-function handleBatch(s) {
+function handleBatch(s, cleanEnabled) {
   // 各子接口广告置空
   if (s['/api/comment/tips/v2/get']?.data) s['/api/comment/tips/v2/get'].data = { count: 0, offset: 0, records: [] };
   if (s['/api/social/event/bff/ad/resources']?.data) s['/api/social/event/bff/ad/resources'].data = {};
   if (s['/api/ad/get']?.data) s['/api/ad/get'].data = { code: 200, ads: {} };
-  // 评论区净化
-  cleanComments(s['/api/v2/resource/comments']?.data?.comments);
+  // 评论区净化（clean_comments 开关门控；评论区广告推广清空不受此开关影响）
+  if (cleanEnabled) cleanComments(s['/api/v2/resource/comments']?.data?.comments);
   // 评论区插入的推广位清空
   const feed = s['/api/comment/feed/inserted/resources'];
   if (feed?.data) { feed.data = {}; if (feed.trp?.rules) feed.trp.rules = []; }
@@ -226,6 +240,9 @@ function handleBatch(s) {
 }
 
 export default async function (ctx) {
+  const level = (ctx.env && ctx.env.LogLevel) || 'info';
+  logLevel = LOG_LEVELS[level] ?? 3;
+  const cleanEnabled = envBool(ctx, 'clean_comments', true);
   let buf;
   try { buf = new Uint8Array(await ctx.response.arrayBuffer()); } catch (e) { return; }
   if (!buf || buf.length === 0) return;
@@ -239,23 +256,26 @@ export default async function (ctx) {
       if (!g) return;
       plain = g;
     }
-  } catch (e) { return; } // 解密失败：非加密响应或已失效，原样透传
+  } catch (e) { log('error', '解密失败'); return; } // 解密失败：非加密响应或已失效，原样透传
 
   let s;
-  try { s = JSON.parse(new TextDecoder('utf-8').decode(plain)); } catch (e) { return; }
+  try { s = JSON.parse(new TextDecoder('utf-8').decode(plain)); } catch (e) { log('error', 'JSON 解析失败'); return; }
 
   const pathMatch = ctx.request.url.match(/^(?:https?:\/\/[^/]+)\/(?:e?api)(\/[a-z0-9\-/]+)/);
   const path = pathMatch ? pathMatch[1] : null;
   if (!path) return;
+  log('debug', path);
 
   switch (path) {
     case '/batch':
-      handleBatch(s);
+      handleBatch(s, cleanEnabled);
       break;
     case '/v2/resource/comment/floor/get': {
-      const owner = s.data?.ownerComment;
-      if (owner?.user) { owner.user.vipRights = null; owner.user.avatarDetail = {}; owner.user.pendantData = null; }
-      cleanComments(s.data?.comments);
+      if (cleanEnabled) {
+        const owner = s.data?.ownerComment;
+        if (owner?.user) { owner.user.vipRights = null; owner.user.avatarDetail = {}; owner.user.pendantData = null; }
+        cleanComments(s.data?.comments);
+      }
       break;
     }
     case '/link/position/show/resource': {

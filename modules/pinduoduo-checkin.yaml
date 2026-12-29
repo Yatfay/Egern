@@ -10,13 +10,40 @@
 #       此后每日 08:18 自动打卡。需 MITM 解密下方三个域名（证书需已信任）。
 
 name: "拼多多打卡（自动获取 CK）"
-description: "打开拼多多自动捕获登录凭证，每日 08:18 自动打卡并点亮消费券。启用后打开拼多多 App 收到 CK 获取成功通知即完成捕获，需 MITM 三个拼多多域名。"
+description: "打开拼多多自动捕获登录凭证，每日 08:18 自动打卡并点亮消费券。启用后打开拼多多 App 收到 CK 获取成功通知即完成捕获，需 MITM 三个拼多多域名。子开关在样板参数区（通知/消费券点亮/抽奖日跳过），打卡时间在 schedule 不可由开关改。"
 author: "TG@ZenMoFiShi"
 homepage: "https://github.com/ZenmoFeiShi/Qx"
 icon: "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/eb/2a/b4/eb2ab478-e2b2-4c85-a238-47cacea5ff80/AppIcon-0-0-1x_U007emarketing-0-8-0-0-85-220.png/512x512bb.jpg"
 
+# 子开关（compat 样板参数真开关，经 scripting env 注入 pinduoduo-checkin.js 的 ctx.env，默认 true 与原行为一致；开关在上、SCRIPT_URL 填写框在下）
 compat_arguments:
-  SCRIPT_URL: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/pinduoduo-checkin.js"
+  拼多多·通知: 'true'
+  拼多多·消费券点亮: 'true'
+  拼多多·抽奖日跳过: 'true'
+  SCRIPT_URL: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/pinduoduo-checkin.js?v=1"
+
+compat_arguments_schema:
+  拼多多·通知:
+    name: '拼多多·通知'
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  拼多多·消费券点亮:
+    name: '拼多多·消费券点亮'
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  拼多多·抽奖日跳过:
+    name: '拼多多·抽奖日跳过'
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  SCRIPT_URL:
+    name: '脚本地址 SCRIPT_URL'
+    default_value: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/pinduoduo-checkin.js?v=1"
 
 scriptings:
   # 抓 CK：m.pinduoduo.net 请求头（来源 snippet 第 1 条）
@@ -25,6 +52,10 @@ scriptings:
       match: "^https://m\\.pinduoduo\\.net/"
       script_url: "{{{SCRIPT_URL}}}"
       timeout: 10
+      env:
+        notify: "{{{拼多多·通知}}}"
+        coupon_light: "{{{拼多多·消费券点亮}}}"
+        skip_draw_day: "{{{拼多多·抽奖日跳过}}}"
 
   # 抓 CK：api.pinduoduo.com/api/ 请求头（来源 snippet 第 2 条）
   - http_request:
@@ -32,6 +63,10 @@ scriptings:
       match: "^https://api\\.pinduoduo\\.com/api/"
       script_url: "{{{SCRIPT_URL}}}"
       timeout: 10
+      env:
+        notify: "{{{拼多多·通知}}}"
+        coupon_light: "{{{拼多多·消费券点亮}}}"
+        skip_draw_day: "{{{拼多多·抽奖日跳过}}}"
 
   # 抓 CK：mobile.yangkeduo.com 请求头（来源 snippet 第 3 条）
   - http_request:
@@ -39,6 +74,10 @@ scriptings:
       match: "^https://mobile\\.yangkeduo\\.com/"
       script_url: "{{{SCRIPT_URL}}}"
       timeout: 10
+      env:
+        notify: "{{{拼多多·通知}}}"
+        coupon_light: "{{{拼多多·消费券点亮}}}"
+        skip_draw_day: "{{{拼多多·抽奖日跳过}}}"
 
   # 定时打卡：来源 task_local 每日 08:18；点亮流程含最长约 55 秒等待，timeout 放宽
   - schedule:
@@ -46,6 +85,10 @@ scriptings:
       cron: "18 8 * * *"
       script_url: "{{{SCRIPT_URL}}}"
       timeout: 300
+      env:
+        notify: "{{{拼多多·通知}}}"
+        coupon_light: "{{{拼多多·消费券点亮}}}"
+        skip_draw_day: "{{{拼多多·抽奖日跳过}}}"
 
 mitm:
   hostnames:

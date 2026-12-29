@@ -34,9 +34,9 @@
 #   叫“关闭网易云音乐脚本”则 ON = 关闭脚本，OFF = 去广告生效，语义与显示一致。
 # - 注意：mitm hostnames 是模块级配置，不受 disabled 控制；关闭去广告后 Egern 仍会
 #   对这些域名做 MITM 拦截，但不再改写/拒绝任何内容，流量原样通过。
-# - 全部开关归属样板参数 compat_arguments（2026-12-29 整改移除 env_schema）；12 个子开关只控制脚本内部 Tab/卡片显隐，经 scripting env 由样板参数注入；总开关关闭的是整模块全部条目。
+# - 全部开关归属样板参数 compat_arguments + compat_arguments_schema 双声明（2026-12-29 迁移，参考 nekosayax/bilibiliEx，无 env_schema）；13 个子开关 + 日志级别下拉只控制脚本内部 Tab/卡片显隐与评论净化，经 scripting env 占位注入；总开关关闭的是整模块全部条目。
 name: 网易云音乐去广告
-description: 去除开屏、信息流、推荐页与评论区广告及推广位，净化首页、发现页与播放页；需清除缓存或重装 App 才生效。模块启用开关即总开关；子开关在环境变量区。
+description: 去除开屏、信息流、推荐页与评论区广告及推广位，净化首页、发现页与播放页；需清除缓存或重装 App 才生效。模块启用开关即总开关；子开关在样板参数区。
 author: Keywos, 奶思, zirawell
 homepage: https://github.com/Yatfay/Egern
 icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/163music.png
@@ -46,67 +46,77 @@ icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/163mu
 # Egern 对应做法：compat_arguments 用布尔值声明；样板参数 用 options ["true","false"] 生成开关
 # 2026-12-29 四条硬规则整改：开关/填写框统一归属样板参数 compat_arguments，不使用环境变量 env_schema；总开关「关闭APP名称+脚本」默认 false（关闭即开启去广告），开关在上、填写框在下。
 compat_arguments:
-  "[隐藏底部]漫游标签": true
-  "[隐藏底部]笔记标签": false
-  "[隐藏底部]发现标签": true
-  "[隐藏首页]问候语": true
-  "[隐藏首页]排行榜": false
-  "[隐藏首页]每日推荐": false
-  "[隐藏首页]推荐歌单": false
-  "[隐藏首页]最近常听": false
-  "[隐藏首页]雷达歌单": true
-  "[隐藏首页]音乐合伙人": false
-  "[隐藏首页]推荐专属歌单": true
-  "[隐藏首页]你的专属歌单": true
-env_schema:
-  MY:
+  "[隐藏底部]漫游标签": "true"
+  "[隐藏底部]笔记标签": "false"
+  "[隐藏底部]发现标签": "true"
+  "[隐藏首页]问候语": "true"
+  "[隐藏首页]排行榜": "false"
+  "[隐藏首页]每日推荐": "false"
+  "[隐藏首页]推荐歌单": "false"
+  "[隐藏首页]最近常听": "false"
+  "[隐藏首页]雷达歌单": "true"
+  "[隐藏首页]音乐合伙人": "false"
+  "[隐藏首页]推荐专属歌单": "true"
+  "[隐藏首页]你的专属歌单": "true"
+  "[评论]评论区净化": "true"
+  "[调试]日志级别": "info"
+compat_arguments_schema:
+  "[隐藏底部]漫游标签":
     name: "[隐藏底部]漫游标签"
-    options: ["true", "false"]
     default_value: "true"
-  DT:
+    options: ["true", "false"]
+  "[隐藏底部]笔记标签":
     name: "[隐藏底部]笔记标签"
-    options: ["true", "false"]
     default_value: "false"
-  FX:
+    options: ["true", "false"]
+  "[隐藏底部]发现标签":
     name: "[隐藏底部]发现标签"
-    options: ["true", "false"]
     default_value: "true"
-  PRGG:
+    options: ["true", "false"]
+  "[隐藏首页]问候语":
     name: "[隐藏首页]问候语"
-    options: ["true", "false"]
     default_value: "true"
-  PRRK:
+    options: ["true", "false"]
+  "[隐藏首页]排行榜":
     name: "[隐藏首页]排行榜"
-    options: ["true", "false"]
     default_value: "false"
-  PRDRD:
+    options: ["true", "false"]
+  "[隐藏首页]每日推荐":
     name: "[隐藏首页]每日推荐"
-    options: ["true", "false"]
     default_value: "false"
-  PRSCVPT:
+    options: ["true", "false"]
+  "[隐藏首页]推荐歌单":
     name: "[隐藏首页]推荐歌单"
-    options: ["true", "false"]
     default_value: "false"
-  PRST:
+    options: ["true", "false"]
+  "[隐藏首页]最近常听":
     name: "[隐藏首页]最近常听"
-    options: ["true", "false"]
     default_value: "false"
-  PRRR:
+    options: ["true", "false"]
+  "[隐藏首页]雷达歌单":
     name: "[隐藏首页]雷达歌单"
-    options: ["true", "false"]
     default_value: "true"
-  HMPR:
+    options: ["true", "false"]
+  "[隐藏首页]音乐合伙人":
     name: "[隐藏首页]音乐合伙人"
-    options: ["true", "false"]
     default_value: "false"
-  PRMST:
+    options: ["true", "false"]
+  "[隐藏首页]推荐专属歌单":
     name: "[隐藏首页]推荐专属歌单"
-    options: ["true", "false"]
     default_value: "true"
-  PRCN:
+    options: ["true", "false"]
+  "[隐藏首页]你的专属歌单":
     name: "[隐藏首页]你的专属歌单"
-    options: ["true", "false"]
     default_value: "true"
+    options: ["true", "false"]
+  "[评论]评论区净化":
+    name: "[评论]评论区净化"
+    default_value: "true"
+    options: ["true", "false"]
+  "[调试]日志级别":
+    name: "[调试]日志级别"
+    default_value: "info"
+    options: ["info", "off", "error", "warn", "debug", "all"]
 rules:
   - domain:
       match: iadmusicmat.music.126.net
@@ -169,7 +179,7 @@ scriptings:
   - http_response:
       name: 网易云音乐去广告
       match: "^https?://(ipv4|interface\\d?)\\.music\\.163\\.com/e?api/(batch|v\\d/resource/comment/floor/get|link/home/framework/tab|homepage/block/page|link/page/rcmd/(resource/show|block/resource/multi/refresh)|link/page/discovery/resource/show|link/position/show/resource)"
-      script_url: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/netease-music.js"
+      script_url: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/netease-music.js?v=2"
       body_required: true
       binary_body: true
       timeout: 20
@@ -186,6 +196,8 @@ scriptings:
         HMPR: "{{{[隐藏首页]音乐合伙人}}}"
         PRMST: "{{{[隐藏首页]推荐专属歌单}}}"
         PRCN: "{{{[隐藏首页]你的专属歌单}}}"
+        clean_comments: "{{{[评论]评论区净化}}}"
+        LogLevel: "{{{[调试]日志级别}}}"
 
 mitm:
   hostnames:

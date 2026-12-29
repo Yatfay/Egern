@@ -49,64 +49,103 @@ description: 支付宝去广告与净化；部分规则需清缓存或重装 App
 author: 奶思, zirawell, 树先生, 怎么肥事, 杏九
 homepage: https://github.com/Yatfay/Egern
 icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/alipay.png
+# 分组开关（2026-12-29 新增，compat 双声明真 Toggle）：默认 false = 该组拦截/净化开启（与改动前一致），
+# 开关拨到 true 经 disabled: {{{中文键}}} 占位替换停用该组全部条目；模块启用开关仍为总开关。
+# map_locals 的 disabled 未见官方文档、按其余条目模式推断，待真机验证；MITM hostnames 不随分组开关变化。
+compat_arguments:
+  "关闭支付宝广告域与推广拦截": "false"
+  "关闭哈啰出行小程序净化": "false"
+  "关闭饿了么小程序净化": "false"
+compat_arguments_schema:
+  "关闭支付宝广告域与推广拦截":
+    name: "关闭支付宝广告域与推广拦截"
+    default_value: "false"
+    options: ["true", "false"]
+  "关闭哈啰出行小程序净化":
+    name: "关闭哈啰出行小程序净化"
+    default_value: "false"
+    options: ["true", "false"]
+  "关闭饿了么小程序净化":
+    name: "关闭饿了么小程序净化"
+    default_value: "false"
+    options: ["true", "false"]
 rules:
   - domain:
       match: adgw.alipay.com
       policy: REJECT
+      disabled: {{{关闭支付宝广告域与推广拦截}}}
   - domain:
       match: rtms.alipay.com
       policy: REJECT
+      disabled: {{{关闭支付宝广告域与推广拦截}}}
   - domain:
       match: mobiledc.stable.alipay.net
       policy: REJECT
+      disabled: {{{关闭支付宝广告域与推广拦截}}}
   - domain_suffix:
       match: mdap.alipay.com
       policy: REJECT
+      disabled: {{{关闭支付宝广告域与推广拦截}}}
   - domain_suffix:
       match: ynuf.alipay.com
       policy: REJECT
+      disabled: {{{关闭支付宝广告域与推广拦截}}}
   - domain_keyword:
       match: loggw.alipay.com
       policy: REJECT
+      disabled: {{{关闭支付宝广告域与推广拦截}}}
   # 饿了么配置域（zirawell/R-Store 2026-12-11 新增）
   - domain:
       match: zconfig.elemecdn.com
       policy: REJECT
+      disabled: {{{关闭饿了么小程序净化}}}
   # ---- 支付宝小程序：哈啰出行广告域 ----
   - domain:
       match: abapi.hellobike.com
       policy: REJECT
+      disabled: {{{关闭哈啰出行小程序净化}}}
   - domain:
       match: apmgw.hellobike.com
       policy: REJECT
+      disabled: {{{关闭哈啰出行小程序净化}}}
   - domain:
       match: cdn.hellobike.com
       policy: REJECT
+      disabled: {{{关闭哈啰出行小程序净化}}}
   - domain:
       match: ip.hellobike.com
       policy: REJECT
+      disabled: {{{关闭哈啰出行小程序净化}}}
 
 url_rewrites:
   - match: '^https?:\/\/api\.hellobike\.com\/api\?msg\.toast\.user'
     location: http://reject/
+    disabled: {{{关闭哈啰出行小程序净化}}}
   - match: '^https?:\/\/api\.hellobike\.com\/api\?homepage\.shortcut\.scene\.perception'
     location: http://reject/
+    disabled: {{{关闭哈啰出行小程序净化}}}
   - match: '^https?:\/\/api\.hellobike\.com\/api\?homepage\.module\.newAlipay'
     location: http://reject/
+    disabled: {{{关闭哈啰出行小程序净化}}}
   - match: '^https?:\/\/api\.hellobike\.com\/api\?bottom\.aggregation\.tab\.info'
     location: http://reject/
+    disabled: {{{关闭哈啰出行小程序净化}}}
   - match: '^https?:\/\/api\.hellobike\.com\/api\?homepage\.recommend\.popUp'
     location: http://reject/
+    disabled: {{{关闭哈啰出行小程序净化}}}
   - match: '^https?:\/\/waimai-guide\.ele\.me\/h5\/mtop\.alsc\.interact\.content\.homepage\.float'
     location: http://reject/
+    disabled: {{{关闭饿了么小程序净化}}}
   - match: '^https?:\/\/waimai-guide\.ele\.me\/(gw|h5)\/mtop\.alsc\.eleme\.trigger\.respond'
     location: http://reject/
+    disabled: {{{关闭饿了么小程序净化}}}
   # 阿里妈妈 180x180 占位图：map-local 无法表达二进制小图，改用 reject-img
 body_rewrites:
   - response_jq:
       match: '^https?:\/\/waimai-guide\.ele\.me\/h5\/mtop\.alsc\.eleme\.miniapp\.homepage'
       filter: >-
         del(.data.data.miniapp_suspension_template, .data.data.frontend_suspension_template)
+      disabled: {{{关闭饿了么小程序净化}}}
 
 map_locals:
   - match: '^https?:\/\/waimai-guide\.ele\.me\/h5\/mtop\.ele\.growth\.fission\.client\.etmd\.et\.getmainpageicon'
@@ -114,46 +153,55 @@ map_locals:
     headers:
       Content-Type: application/json
     body: '{}'
+    disabled: {{{关闭饿了么小程序净化}}}
   - match: '^https?:\/\/shopping\.ele\.me\/(gw|h5)\/mtop\.o2o\.ad\.exposure\.get'
     status_code: 200
     headers:
       Content-Type: application/json
     body: '{}'
+    disabled: {{{关闭饿了么小程序净化}}}
   - match: '^https?:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource'
     status_code: 200
     headers:
       Content-Type: application/json
     body: '{}'
+    disabled: {{{关闭支付宝广告域与推广拦截}}}
   - match: '^https?:\/\/m5-zb\.amap\.com\/ws\/boss\/end\/recommend'
     status_code: 200
     headers:
       Content-Type: application/json
     body: '{}'
+    disabled: {{{关闭支付宝广告域与推广拦截}}}
   - match: '^https?:\/\/api\.hellobike\.com\/api\?homepage\.hitch\.awareness'
     status_code: 200
     headers:
       Content-Type: application/json
     body: '{}'
+    disabled: {{{关闭哈啰出行小程序净化}}}
   - match: '^https?:\/\/api\.hellobike\.com\/api\?homepage\.newWelfare\.alipay'
     status_code: 200
     headers:
       Content-Type: application/json
     body: '{}'
+    disabled: {{{关闭哈啰出行小程序净化}}}
   - match: '^https?:\/\/api\.hellobike\.com\/api\?applet\.homepage\.medal\.activity'
     status_code: 200
     headers:
       Content-Type: application/json
     body: '{}'
+    disabled: {{{关闭哈啰出行小程序净化}}}
   - match: '^https?:\/\/waimai-guide\.ele\.me\/(gw|h5)\/mtop\.alsc\.upp\.tbet\.send'
     status_code: 200
     headers:
       Content-Type: application/json
     body: '{}'
+    disabled: {{{关闭饿了么小程序净化}}}
   - match: '^https?:\/\/creditcardapp\.bankcomm\.com\/cnsvPmpaAliCardWeb\/page\/getGuidePageAds'
     status_code: 200
     headers:
       Content-Type: application/json
     body: '{}'
+    disabled: {{{关闭支付宝广告域与推广拦截}}}
 
 # ---- XinG9 淘宝/天猫脚本（杏九，上游直链）----
 mitm:

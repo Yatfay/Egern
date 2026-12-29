@@ -1,28 +1,39 @@
 # 解除微信链接限制（2026-12-29 由上游 Surge 模块按 skill 转换的 Egern 原生模块；单 APP 单模块，模块启用开关即总开关）
 # 来源：zZPiglet/Task UnblockURLinWeChat.sgmodule（作者 zZPiglet），脚本逻辑自有代码重写为原生版读 ctx.env。
-# 细开关走 env_schema 真门控；上游 $argument 解析 forceRedirect 的 "ture" 拼写 bug 不继承。
+# 细开关走 compat_arguments_schema 样板参数真开关、scripting env 占位注入；上游 $argument 解析 forceRedirect 的 "ture" 拼写 bug 不继承。
 name: 解除微信链接限制
 description: 跳过微信链接中间界面，支付宝链接与被封禁链接通知弹窗跳转；可选快照显示被封链接、可选强制重定向。
 author: zZPiglet
 homepage: https://github.com/Yatfay/Egern
 icon: https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f3/40/1f/f3401fb5-9ad1-23f8-4494-ab4cdf7931dc/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-0-0-85-220.png/512x512bb.jpg
-env_schema:
-  useCache:
+compat_arguments:
+  "快照显示被封链接": "false"
+  "强制重定向": "false"
+  "微信 Export Key": ""
+compat_arguments_schema:
+  "快照显示被封链接":
     name: "快照显示被封链接"
-    options: ["true", "false"]
     default_value: "false"
-  forceRedirect:
+    options: ["true", "false"]
+  "强制重定向":
     name: "强制重定向"
-    options: ["true", "false"]
     default_value: "false"
+    options: ["true", "false"]
+  "微信 Export Key":
+    name: "微信 Export Key"
+    default_value: ""
 scriptings:
   - http_response:
       name: 解除微信链接限制
       match: '^https:\/\/(?:weixin110\.qq|security\.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\?'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/wechat-unblock.js?v=1'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/wechat-unblock.js?v=2'
       body_required: true
       timeout: 15
       max_size: 10485760
+      env:
+        useCache: "{{{快照显示被封链接}}}"
+        forceRedirect: "{{{强制重定向}}}"
+        wechatExportKey: "{{{微信 Export Key}}}"
 mitm:
   hostnames:
     - security.wechat.com

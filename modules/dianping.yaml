@@ -103,6 +103,13 @@ description: 大众点评去广告与净化；部分规则需清缓存或重装 
 author: 奶思, zirawell, 杏九
 homepage: https://github.com/Yatfay/Egern
 icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/dianping.png
+compat_arguments:
+  "点评图片拦截": "true"
+compat_arguments_schema:
+  "点评图片拦截":
+    name: "点评图片拦截"
+    default_value: "true"
+    options: ["true", "false"]
 rules:
   - domain:
       match: r.dianping.com
@@ -189,11 +196,13 @@ scriptings:
   - http_response:
       name: 大众点评图片
       match: '^https?:\/\/img\.meituan\.net\/dpmobile\/'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/meituan.js'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/meituan.js?v=2'
       body_required: true
       binary_body: true
       timeout: 20
       max_size: 10485760
+      env:
+        dp_img: "{{{点评图片拦截}}}"
 
   # ---- 美团外卖（XinG9，上游脚本直链，未真机实测）----
 mitm:

@@ -8,6 +8,8 @@
 //   · 实况照片 / 视频 / 评论视频的无水印地址跨请求缓存，保存时替换下载地址
 // 已剔除（不属于去水印）：画质增强 imageEnhance（2160px）、下载按钮补全与
 // function_switch 解锁、评论区 red_id 改写与 comment_type 修正、调试日志。
+// env 真开关（模块 compat 样板参数经 scripting env 注入 ctx.env，默认 true 与原行为一致）：save_flags 保存去水印三开关 /
+//   live_cache 实况缓存替换 / video_cache 视频与评论缓存替换。画质增强与下载按钮补全未补回（见下）。
 // 解析或存储失败时原样透传；唯一的例外是 live_photo/save 在服务端未返回
 // datas 时，用已缓存的无水印地址构造成功响应（两来源一致）。
 
@@ -86,6 +88,10 @@ function storeMerged(ctx, key, noteId, items, listField) {
 
 export default async function (ctx) {
   const url = ctx.request.url || '';
+  const envOn = (k) => { const v = ctx.env && ctx.env[k]; return v !== false && v !== 'false'; };
+  const SAVE_FLAGS = envOn('save_flags');
+  const LIVE_CACHE = envOn('live_cache');
+  const VIDEO_CACHE = envOn('video_cache');
   let obj;
   try { obj = await ctx.response.json(); } catch (e) { return; }
   if (!obj || typeof obj !== 'object') return;
@@ -95,9 +101,9 @@ export default async function (ctx) {
     const list = obj?.data?.[0]?.note_list;
     if (Array.isArray(list)) {
       let changed = false;
-      for (const item of list) if (setSaveFlags(item)) changed = true;
+      if (SAVE_FLAGS) for (const item of list) if (setSaveFlags(item)) changed = true;
       const first = list[0];
-      if (Array.isArray(first?.images_list)) {
+      if (LIVE_CACHE && Array.isArray(first?.images_list)) {
         try { ctx.storage.set(KEY_FEED_LIVE, JSON.stringify(first.images_list)); } catch (e) { /* 写失败不影响正文 */ }
       }
       if (changed) return { body: JSON.stringify(obj) };
@@ -110,8 +116,8 @@ export default async function (ctx) {
     const list = obj?.data;
     if (Array.isArray(list)) {
       let changed = false;
-      for (const item of list) if (setSaveFlags(item)) changed = true;
-      if (url.includes('/v4/')) {
+      if (SAVE_FLAGS) for (const item of list) if (setSaveFlags(item)) changed = true;
+      if (VIDEO_CACHE && url.includes('/v4/')) {
         const videoData = [];
         for (const item of list) {
           const stream = selectBestStream(
@@ -133,6 +139,7 @@ export default async function (ctx) {
 
   // ---- 实况照片保存：按 file_id 换无水印地址 ----
   if (url.includes('/note/live_photo/save')) {
+    if (!LIVE_CACHE) return;
     let stored = null;
     try { stored = JSON.parse(ctx.storage.get(KEY_FEED_LIVE) || 'null'); } catch (e) { /* 读不到就透传 */ }
     if (!Array.isArray(stored)) return;
@@ -163,6 +170,7 @@ export default async function (ctx) {
 
   // ---- 视频保存：按 note_id 换无水印下载地址，并解除下载限制 ----
   if (url.includes('/note/video/save')) {
+    if (!VIDEO_CACHE) return;
     let videoFeed = null;
     try { videoFeed = JSON.parse(ctx.storage.get(KEY_VIDEO_FEED) || 'null'); } catch (e) { /* 读不到就只处理 disable */ }
     let changed = false;
@@ -223,8 +231,8 @@ export default async function (ctx) {
           for (const sub of comment.sub_comments) collect(sub);
         }
       }
-      if (livePhotos.length > 0) storeMerged(ctx, KEY_COMMENTS_LIVE, noteId, livePhotos, 'livePhotos');
-      if (commentVideos.length > 0) storeMerged(ctx, KEY_COMMENTS_VIDEOS, noteId, commentVideos, 'videos');
+      if (LIVE_CACHE && livePhotos.length > 0) storeMerged(ctx, KEY_COMMENTS_LIVE, noteId, livePhotos, 'livePhotos');
+      if (VIDEO_CACHE && commentVideos.length > 0) storeMerged(ctx, KEY_COMMENTS_VIDEOS, noteId, commentVideos, 'videos');
     }
     return;
   }
@@ -233,7 +241,10 @@ export default async function (ctx) {
   if (url.includes('/interaction/comment/video/download')) {
     const videoId = obj?.data?.video?.video_id;
     if (!videoId) return;
-    for (const key of [KEY_COMMENTS_LIVE, KEY_COMMENTS_VIDEOS]) {
+    const cacheKeys = [];
+    if (LIVE_CACHE) cacheKeys.push(KEY_COMMENTS_LIVE);
+    if (VIDEO_CACHE) cacheKeys.push(KEY_COMMENTS_VIDEOS);
+    for (const key of cacheKeys) {
       let cached = null;
       try { cached = ctx.storage.getJSON(key); } catch (e) { /* 读不到就查下一个 */ }
       const list = cached?.livePhotos || cached?.videos;

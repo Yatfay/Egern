@@ -1,8 +1,34 @@
 name: 小红书去广告去水印
-description: 移除小红书开屏、信息流、搜索、关注页广告及运营弹窗；保存/分享图片与视频去水印，需清缓存或重装生效。
+description: 移除小红书开屏、信息流、搜索、关注页广告及运营弹窗；保存/分享图片与视频去水印，需清缓存或重装生效；模块启用开关即总开关，去水印子开关在样板参数区，声明式去广告条目不受子开关控制。
 author: fmz200, RuCu6, zirawell, blackmatrix7, ddgksf2013
 homepage: https://github.com/Yatfay/Egern
 icon: https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/RedPaper.png
+
+# 子开关（compat 样板参数真开关，经 scripting env 注入 xiaohongshu.js 的 ctx.env，默认 true 与原行为一致；声明式去广告条目不受子开关控制，模块开关即总开关）
+compat_arguments:
+  小红书·保存去水印: 'true'
+  小红书·实况无水印替换: 'true'
+  小红书·视频评论无水印替换: 'true'
+
+compat_arguments_schema:
+  小红书·保存去水印:
+    name: '小红书·保存去水印'
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  小红书·实况无水印替换:
+    name: '小红书·实况无水印替换'
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  小红书·视频评论无水印替换:
+    name: '小红书·视频评论无水印替换'
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
 # 合并来源（按时间新→旧，以最新为主）：
 # 去广告部分——取自用户仓库 Yatfay/egern-skill 的 modules/xiaohongshu-ads.yaml
 # （该文件本身即一次 49 源合并，直接采用并核对过形状与来源，见下方“核对”）：
@@ -243,50 +269,74 @@ scriptings:
   - http_response:
       name: 小红书图片流去水印
       match: '^https?:\/\/(?:edith|rec|www)\.xiaohongshu\.com\/api\/sns\/(?:v[0-9]+|vd\+?)\/note\/(?:imagefeed|feed)(?:\?|$)'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/xiaohongshu.js'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/xiaohongshu.js?v=1'
       body_required: true
       timeout: 20
       max_size: 10485760
+      env:
+        save_flags: "{{{小红书·保存去水印}}}"
+        live_cache: "{{{小红书·实况无水印替换}}}"
+        video_cache: "{{{小红书·视频评论无水印替换}}}"
   # 视频流：设保存三开关；v4 另存最佳流地址供视频保存时替换
   - http_response:
       name: 小红书视频流去水印
       match: '^https?:\/\/(?:edith|rec|www)\.xiaohongshu\.com\/api\/sns\/(?:v[0-9]+|vd\+?)\/note\/videofeed(?:\?|$)'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/xiaohongshu.js'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/xiaohongshu.js?v=1'
       body_required: true
       timeout: 20
       max_size: 10485760
+      env:
+        save_flags: "{{{小红书·保存去水印}}}"
+        live_cache: "{{{小红书·实况无水印替换}}}"
+        video_cache: "{{{小红书·视频评论无水印替换}}}"
   # 实况照片保存：按 file_id 换无水印地址
   - http_response:
       name: 小红书实况照片保存
       match: '^https?:\/\/(?:edith|rec|www)\.xiaohongshu\.com\/api\/sns\/(?:v[0-9]+|vd\+?)\/note\/live_photo\/save(?:\?|$)'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/xiaohongshu.js'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/xiaohongshu.js?v=1'
       body_required: true
       timeout: 20
       max_size: 2097152
+      env:
+        save_flags: "{{{小红书·保存去水印}}}"
+        live_cache: "{{{小红书·实况无水印替换}}}"
+        video_cache: "{{{小红书·视频评论无水印替换}}}"
   # 视频保存：按 note_id 换无水印下载地址，并解除下载限制
   - http_response:
       name: 小红书视频保存
       match: '^https?:\/\/(?:edith|rec|www)\.xiaohongshu\.com\/api\/sns\/v10\/note\/video\/save(?:\?|$)'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/xiaohongshu.js'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/xiaohongshu.js?v=1'
       body_required: true
       timeout: 20
       max_size: 2097152
+      env:
+        save_flags: "{{{小红书·保存去水印}}}"
+        live_cache: "{{{小红书·实况无水印替换}}}"
+        video_cache: "{{{小红书·视频评论无水印替换}}}"
   # 评论区：只提取实况照片与评论视频的无水印地址并缓存，不改动正文
   - http_response:
       name: 小红书评论区去水印存取
       match: '^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/(?:v5\/note\/comment\/list|v3\/note\/comment\/sub_comments)(?:\?|$)'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/xiaohongshu.js'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/xiaohongshu.js?v=1'
       body_required: true
       timeout: 20
       max_size: 10485760
+      env:
+        save_flags: "{{{小红书·保存去水印}}}"
+        live_cache: "{{{小红书·实况无水印替换}}}"
+        video_cache: "{{{小红书·视频评论无水印替换}}}"
   # 评论视频下载：按 video_id 换无水印地址
   - http_response:
       name: 小红书评论视频下载
       match: '^https?:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/interaction\/comment\/video\/download(?:\?|$)'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/xiaohongshu.js'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/xiaohongshu.js?v=1'
       body_required: true
       timeout: 20
       max_size: 2097152
+      env:
+        save_flags: "{{{小红书·保存去水印}}}"
+        live_cache: "{{{小红书·实况无水印替换}}}"
+        video_cache: "{{{小红书·视频评论无水印替换}}}"
 
 mitm:
   hostnames:

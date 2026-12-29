@@ -11,13 +11,18 @@ icon: "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/86/65/85/866585fb-b
 
 # 2026-12-29 四条硬规则整改：开关/填写框统一归属样板参数 compat_arguments，不使用环境变量 env_schema；总开关「关闭APP名称+脚本」默认 false（关闭即开启去广告），开关在上、填写框在下。
 compat_arguments:
+  "邀请/特殊路径也跳转": "false"
   "Telegram客户端": "Telegram"
-  "SCRIPT_URL": "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/telegram-redirect.js"
-env_schema:
-  CLIENT:
+  "SCRIPT_URL": "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/telegram-redirect.js?v=2"
+compat_arguments_schema:
+  "邀请/特殊路径也跳转":
+    name: "邀请/特殊路径也跳转"
+    default_value: "false"
+    options: ["true", "false"]
+  "Telegram客户端":
     name: "Telegram客户端"
-    options: ["Telegram", "Swiftgram", "Turrit", "Reza", "Regram", "Nagram", "iMe", "Nicegram", "Lingogram"]
     default_value: "Telegram"
+    options: ["Telegram", "Swiftgram", "Turrit", "Reza", "Regram", "Nagram", "iMe", "Nicegram", "Lingogram"]
 compat_arguments_desc: "Telegram客户端可选：Telegram、Swiftgram、Turrit、Reza、Regram、Nagram、iMe、Nicegram、Lingogram（填写名称，默认 Telegram）"
 scriptings:
   - http_request:
@@ -26,6 +31,7 @@ scriptings:
       script_url: "{{{SCRIPT_URL}}}"
       timeout: 10
       env:
+        pass_invite: "{{{邀请/特殊路径也跳转}}}"
         CLIENT: "{{{Telegram客户端}}}"
 
 mitm:

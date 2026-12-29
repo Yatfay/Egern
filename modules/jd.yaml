@@ -1,9 +1,42 @@
 # 京东去广告（2026-12-29 由合集模块 jd.yaml 拆分单 APP 模块；模块启用开关即总开关）
 name: 京东去广告
-description: 京东去广告与净化；部分规则需清缓存或重装 App 才生效；模块启用开关即总开关。
+description: 京东去广告与净化；部分规则需清缓存或重装 App 才生效；模块启用开关即总开关，子开关在样板参数区（开屏/首页楼层/我的页工具栏/底部导航），声明式规则不受子开关控制。
 author: zbsdsb, zirawell, 奶思, 树先生
 homepage: https://github.com/Yatfay/Egern
 icon: https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/JD.png
+
+# 子开关（compat 样板参数真开关，经 scripting env 注入 jd.js 的 ctx.env，默认 true 与原行为一致；声明式规则不受子开关控制，模块开关即总开关）
+compat_arguments:
+  京东·隐藏开屏（脚本）: 'true'
+  京东·首页楼层净化: 'true'
+  京东·我的页工具栏精简: 'true'
+  京东·底部导航保留项: 'true'
+
+compat_arguments_schema:
+  京东·隐藏开屏（脚本）:
+    name: '京东·隐藏开屏（脚本）'
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  京东·首页楼层净化:
+    name: '京东·首页楼层净化'
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  京东·我的页工具栏精简:
+    name: '京东·我的页工具栏精简'
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
+  京东·底部导航保留项:
+    name: '京东·底部导航保留项'
+    default_value: 'true'
+    options:
+      - 'true'
+      - 'false'
 rules:
   # 京东广告与追踪域名（fmz200 @2026-11-11 + zirawell @2026-05-20 + huangkouping @2026-11-02）
   - domain_suffix:
@@ -164,9 +197,14 @@ scriptings:
   - http_response:
       name: 京东去广告
       match: '^https?://api\.m\.jd\.(com|hk)/client\.action'
-      script_url: https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/jd.js
+      script_url: https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/jd.js?v=1
       body_required: true
       max_size: 2097152
+      env:
+        hide_splash: "{{{京东·隐藏开屏（脚本）}}}"
+        home_floor: "{{{京东·首页楼层净化}}}"
+        mine_tools: "{{{京东·我的页工具栏精简}}}"
+        bottom_nav: "{{{京东·底部导航保留项}}}"
 
 mitm:
   hostnames:
