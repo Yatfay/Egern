@@ -6,12 +6,12 @@
 //
 // 未移植的部分（见模块文件注释）：
 // - 设置页（wyy-settings 请求入口 + 侧边栏设置入口注入）：BoxJS 式应用内设置页，
-//   Egern 没有等价机制；全部开关与输入框改由模块 env_schema 提供。
+//   Egern 没有等价机制；全部开关与输入框改由模块 样板参数 提供。
 // - 假 VIP 解锁（vip.mjs）：源码中未接入路由的死代码，且引用不存在的 function/vip.mjs；
 //   属于解锁而非去广告，不移植。
 // - 歌曲播放菜单 songMore：路由表里有但 .lpx 没有对应脚本入口，从不触发，死代码，不移植。
 //
-// 环境变量（由模块 compat_arguments 传入）：
+// 样板参数（由模块 compat_arguments 传入）：
 //   底部 Tab（true = 隐藏）：FX / MY / DT / GZ / SOU；自定义名称 SY_NAME / WD_NAME /
 //   MY_NAME / DT_NAME / FX_NAME / SOU_NAME；顺序 BOTTOM_ORDER（逗号分隔，空 = 原顺序）
 //   顶部 Tab（true = 显示）：XD / YY / BK / TS / HDTAB；自定义名称 XD_NAME / TJ_NAME /
@@ -161,7 +161,7 @@ function aesEcbDecrypt(data, key) {
   return pkcs7Unpad(out);
 }
 
-// ---------- 环境变量与默认值（database.mjs） ----------
+// ---------- 样板参数与默认值（database.mjs） ----------
 // 开关在模块里以布尔值声明，脚本收到的是 "true"/"false" 字符串；数字与字符串按需归一。
 const DEFAULTS = {
   FX: 0, MY: 1, DT: 0, GZ: 1, SOU: 1,
@@ -351,7 +351,7 @@ function myPageBar(s) {
 
 // 侧边栏：只移除 AI 写歌入口（原插件还会在此注入“去广告设置”入口，
 // 该入口打开的是 BoxJS 式应用内设置页，Egern 没有等价机制，已剔除；
-// 全部开关改由模块 env_schema 提供，见模块文件）。
+// 全部开关改由模块 样板参数 提供，见模块文件）。
 function trimSideBar(node, depth = 0) {
   if (!node || typeof node !== 'object' || depth > 8) return 0;
   let n = 0;

@@ -1,39 +1,27 @@
-# Telegram 跳转单模块 (环境变量可选客户端)
-# 来源借鉴: IBL3ND/module Telegram.yaml + TgRedirect.js (author panda𝕏) env_schema 客户端清单与 scheme 映射;
-# 新增 Reza, 保留 ?start= 透传, 特殊路径放行。Loon 对照: [Argument] select -> Egern env_schema options Picker。
+# Telegram 跳转单模块 (样板参数可选客户端)
+# 来源借鉴: IBL3ND/module Telegram.yaml + TgRedirect.js (author panda𝕏) 样板参数 客户端清单与 scheme 映射;
+# 新增 Reza, 保留 ?start= 透传, 特殊路径放行。Loon 对照: [Argument] select -> Egern 样板参数填写框。
 # compat_arguments.SCRIPT_URL 默认指向仓库脚本 raw 直链, 引用模块时可覆盖。
 
 name: Telegram 跳转
-description: 将 t.me 链接重定向到环境变量中选择的 Telegram 客户端,邀请/贴纸/分享走对应 deeplink,其他特殊路径原样打开。需开启 MITM 并信任证书,在模块环境变量里选择客户端。
+description: 将 t.me 链接重定向到样板参数中选择的 Telegram 客户端,邀请/贴纸/分享走对应 deeplink,其他特殊路径原样打开。需开启 MITM 并信任证书,在模块样板参数里选择客户端。
 author: panda𝕏
 homepage: https://github.com/IBL3ND/module
 icon: "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/86/65/85/866585fb-bc8a-cdfd-df18-759409d68938/Telegram-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg"
 
+# 2026-12-29 四条硬规则整改：开关/填写框统一归属样板参数 compat_arguments，不使用环境变量 env_schema；总开关「关闭APP名称+脚本」默认 false（关闭即开启去广告），开关在上、填写框在下。
 compat_arguments:
-  SCRIPT_URL: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/telegram-redirect.js"
-
-env_schema:
-  CLIENT:
-    name: Telegram 客户端
-    description: 选择要跳转到的 Telegram 客户端
-    default_value: Telegram
-    options:
-      - Telegram
-      - Swiftgram
-      - Turrit
-      - Reza
-      - Regram
-      - Nagram
-      - iMe
-      - Nicegram
-      - Lingogram
-
+  "Telegram客户端": "Telegram"
+  "SCRIPT_URL": "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/telegram-redirect.js"
+compat_arguments_desc: "Telegram客户端可选：Telegram、Swiftgram、Turrit、Reza、Regram、Nagram、iMe、Nicegram、Lingogram（填写名称，默认 Telegram）"
 scriptings:
   - http_request:
       name: Telegram 链接重定向
       match: '^https?://(t\.me|telegram\.me)/.+'
       script_url: "{{{SCRIPT_URL}}}"
       timeout: 10
+      env:
+        CLIENT: "{{{Telegram客户端}}}"
 
 mitm:
   hostnames:

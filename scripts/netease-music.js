@@ -4,7 +4,7 @@
 // 若解密或解析失败则原样透传。仅去广告与界面净化，原脚本中的伪 VIP 解锁与
 // “显示未关注你”伪造已剔除（见模块文件注释）。
 //
-// 环境变量（由模块 compat_arguments 传入，true/false 字符串）：
+// 样板参数（由模块 compat_arguments 传入，true/false 字符串）：
 //   MY / DT / FX：隐藏底部漫游 / 笔记 / 发现标签
 //   PRGG / PRRK / PRDRD / PRSCVPT / PRST / PRRR / HMPR / PRMST / PRCN：隐藏首页各区块
 

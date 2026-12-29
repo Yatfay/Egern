@@ -1,7 +1,7 @@
 // Telegram 跳转 (Egern http_request 脚本)
-// 来源借鉴: IBL3ND/module Telegram.yaml + TgRedirect.js (author panda𝕏) 的 env_schema 客户端选择与 scheme 映射;
+// 来源借鉴: IBL3ND/module Telegram.yaml + TgRedirect.js (author panda𝕏) 的 样板参数 客户端选择与 scheme 映射;
 // 改进: 保留 ?start= 等查询参数透传 resolve, 特殊路径 (proxy/auth/login 等) 放行而非误跳 resolve, 新增 Reza (reza://, 源码 RegramDev/Regram-ios 注册 reza/regram/rg)。
-// Loon 对照: Loon [Argument] select 单选 + $argument 读取; Egern 对应 env_schema options Picker + ctx.env.CLIENT。
+// Loon 对照: Loon [Argument] select 单选 + $argument 读取; Egern 对应样板参数「Telegram客户端」填写框，经 scripting env 注入 ctx.env.CLIENT。
 
 const SCHEME = {
   Telegram: "tg",
