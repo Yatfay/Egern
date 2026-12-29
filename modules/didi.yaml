@@ -35,7 +35,10 @@ scriptings:
   - http_response:
       name: "滴滴首页核心"
       match: '^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v1\/core'
-      script_url: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/didi.js?v=1"
+      script_url: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/didi.js?v=2"
+      body_required: true
+      timeout: 15
+      max_size: 10485760
       env:
         home_simplify: "{{{滴滴首页精简}}}"
         mine_simplify: "{{{滴滴我的页精简}}}"
@@ -43,7 +46,10 @@ scriptings:
   - http_response:
       name: "滴滴首页快"
       match: '^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v1\/other\/fast'
-      script_url: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/didi.js?v=1"
+      script_url: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/didi.js?v=2"
+      body_required: true
+      timeout: 15
+      max_size: 10485760
       env:
         home_simplify: "{{{滴滴首页精简}}}"
         mine_simplify: "{{{滴滴我的页精简}}}"
@@ -51,7 +57,10 @@ scriptings:
   - http_response:
       name: "滴滴首页慢"
       match: '^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v1\/other\/slow'
-      script_url: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/didi.js?v=1"
+      script_url: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/didi.js?v=2"
+      body_required: true
+      timeout: 15
+      max_size: 10485760
       env:
         home_simplify: "{{{滴滴首页精简}}}"
         mine_simplify: "{{{滴滴我的页精简}}}"
@@ -59,7 +68,10 @@ scriptings:
   - http_response:
       name: "滴滴我的页"
       match: '^https:\/\/common\.diditaxi\.com\.cn\/common\/v5\/usercenter\/layout'
-      script_url: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/didi.js?v=1"
+      script_url: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/didi.js?v=2"
+      body_required: true
+      timeout: 15
+      max_size: 10485760
       env:
         home_simplify: "{{{滴滴首页精简}}}"
         mine_simplify: "{{{滴滴我的页精简}}}"
@@ -67,7 +79,10 @@ scriptings:
   - http_response:
       name: "滴滴开屏弹窗"
       match: '^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/mget'
-      script_url: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/didi.js?v=1"
+      script_url: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/didi.js?v=2"
+      body_required: true
+      timeout: 15
+      max_size: 10485760
       env:
         home_simplify: "{{{滴滴首页精简}}}"
         mine_simplify: "{{{滴滴我的页精简}}}"
