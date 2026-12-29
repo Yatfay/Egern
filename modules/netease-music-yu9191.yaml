@@ -26,7 +26,7 @@ name: 网易云音乐去广告
 description: 去除广告与推广位，自定义底部/顶部 Tab 与首页卡片；Yu9191 2026-11-25 版；需清除缓存或重装 App 才生效。模块启用开关即总开关；子开关/填写框在样板参数区。
 author: Yu9191
 homepage: https://github.com/Yu9191/NeteasemusicAd
-icon: https://raw.githubusercontent.com/Keywos/rule/main/tv/app/144px/Netease.png
+icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/163music.png
 
 # 底部 Tab 开关（true = 隐藏）与自定义名称，默认与 .lpx [Argument] 一致
 # Egern 做法（nekosayax/bilibiliEx 实证）：compat_arguments 中文键字符串默认值 + compat_arguments_schema 同键 name/default_value/options 双声明，options ["true","false"] 出 Toggle、多值出下拉、无 options 出填写框；scripting env 以英文键占位注入中文键值，脚本 ctx.env 读取键不变。
