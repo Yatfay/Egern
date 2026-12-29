@@ -370,7 +370,7 @@ scriptings:
   - http_response:
       name: 美团外卖主接口净化
       match: '^https?:\/\/wmapi\.meituan\.com\/api\/(?:v7\/(?:openscreen|startpicture|loadInfo|poi\/search\/home\/hotlabelandhistory|poi\/order\/recommedproduct)|v6\/(?:home\/(?:bottom\/(?:tabs|resources)|topbuoy|sidebar|second\/floor|feeds\/(?:rcmdboard|tabs|mainlist)|pickup\/(?:header|list))|channel\/feeds\/(?:rcmd|tabs|list)|task\/mvpcoupon\/valid)|dsp\/getwindows|home\/message\/entrance|chat\/v1\/chatbot|search\/guide\/ranks|v13\/search\/promotionwords|v12\/order\/status|v1\/wmorder\/wmOrderDetailFeed|crossShopPurchase\/detailPage|v8\/(?:act\/getinfo|order\/getuserorders)|v10\/user\/functions\/list|shop\/common\/feed)(?:\?|$)'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/meituan-waimai.js?v=3'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/waimai-probe.js?v=1'
       body_required: true
       timeout: 15
       max_size: 10485760
