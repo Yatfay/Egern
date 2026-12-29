@@ -56,30 +56,30 @@ author: 奶思, zirawell, 树先生, 怎么肥事, 杏九
 homepage: https://github.com/Yatfay/Egern
 icon: https://raw.githubusercontent.com/zirawell/R-Store/main/Res/Icon/App/taobao.png
 compat_arguments:
-  "隐藏首页金刚区图标栏": true
-  "隐藏顶栏闪购": false
-  "隐藏顶栏超级立减": true
-  "隐藏顶栏省钱周": true
-  "隐藏顶栏未知新频道": true
-  "隐藏顶栏国补": true
-  "隐藏顶栏双12与大促": true
-  "隐藏顶栏飞猪": true
-  "隐藏顶栏穿搭": true
-  "隐藏顶栏居家": true
-  "隐藏顶栏美食": true
-  "隐藏顶栏数码": true
-  "隐藏顶栏新品": true
-  "隐藏顶栏运动": true
-  "隐藏顶栏美妆": true
-  "隐藏顶栏户外": true
-  "隐藏顶栏母婴": true
-  "隐藏顶栏汽车": true
-  "隐藏顶栏原产地": true
-  "隐藏顶栏奢品": true
-  "隐藏顶栏潮玩": true
-  "隐藏顶栏双旦礼遇": true
-  "隐藏顶栏宠物": true
-  "隐藏我的领券中心": true
+  "隐藏首页金刚区图标栏": "true"
+  "隐藏顶栏闪购": "false"
+  "隐藏顶栏超级立减": "true"
+  "隐藏顶栏省钱周": "true"
+  "隐藏顶栏未知新频道": "true"
+  "隐藏顶栏国补": "true"
+  "隐藏顶栏双12与大促": "true"
+  "隐藏顶栏飞猪": "true"
+  "隐藏顶栏穿搭": "true"
+  "隐藏顶栏居家": "true"
+  "隐藏顶栏美食": "true"
+  "隐藏顶栏数码": "true"
+  "隐藏顶栏新品": "true"
+  "隐藏顶栏运动": "true"
+  "隐藏顶栏美妆": "true"
+  "隐藏顶栏户外": "true"
+  "隐藏顶栏母婴": "true"
+  "隐藏顶栏汽车": "true"
+  "隐藏顶栏原产地": "true"
+  "隐藏顶栏奢品": "true"
+  "隐藏顶栏潮玩": "true"
+  "隐藏顶栏双旦礼遇": "true"
+  "隐藏顶栏宠物": "true"
+  "隐藏我的领券中心": "true"
 compat_arguments_schema:
   "隐藏首页金刚区图标栏":
     name: '隐藏首页金刚区图标栏'
@@ -226,6 +226,196 @@ compat_arguments_schema:
       - 'true'
       - 'false'
 rules:
+  # ---- QUIC/非 HTTPS 防绕过（上游 XinG9 原样；缺此组 mtop 走 QUIC 时 MITM 全绕过）----
+  - and:
+      match:
+        - domain:
+            match: acs.m.taobao.com
+        - dest_port:
+            match: "443"
+        - not:
+            match:
+              protocol:
+                match: https
+      policy: REJECT
+  - and:
+      match:
+        - domain:
+            match: acs.m.taobao.com
+        - protocol:
+            match: quic
+      policy: REJECT
+  - and:
+      match:
+        - domain:
+            match: guide-acs.m.taobao.com
+        - dest_port:
+            match: "443"
+        - not:
+            match:
+              protocol:
+                match: https
+      policy: REJECT
+  - and:
+      match:
+        - domain:
+            match: guide-acs.m.taobao.com
+        - protocol:
+            match: quic
+      policy: REJECT
+  - and:
+      match:
+        - domain:
+            match: trade-acs.m.taobao.com
+        - dest_port:
+            match: "443"
+        - not:
+            match:
+              protocol:
+                match: https
+      policy: REJECT
+  - and:
+      match:
+        - domain:
+            match: trade-acs.m.taobao.com
+        - protocol:
+            match: quic
+      policy: REJECT
+  - and:
+      match:
+        - domain:
+            match: waimai-guide.ele.me
+        - dest_port:
+            match: "443"
+        - not:
+            match:
+              protocol:
+                match: https
+      policy: REJECT
+  - and:
+      match:
+        - domain:
+            match: waimai-guide.ele.me
+        - protocol:
+            match: quic
+      policy: REJECT
+  - and:
+      match:
+        - domain:
+            match: poplayer.template.alibaba.com
+        - protocol:
+            match: quic
+      policy: REJECT
+  - and:
+      match:
+        - ip_cidr:
+            match: 59.82.0.0/16
+            no_resolve: true
+        - protocol:
+            match: quic
+      policy: REJECT
+  - and:
+      match:
+        - ip_cidr:
+            match: 59.82.0.0/16
+            no_resolve: true
+        - dest_port:
+            match: "443"
+        - protocol:
+            match: tcp
+        - not:
+            match:
+              protocol:
+                match: https
+      policy: REJECT
+  - and:
+      match:
+        - ip_cidr:
+            match: 203.119.0.0/16
+            no_resolve: true
+        - protocol:
+            match: quic
+      policy: REJECT
+  - and:
+      match:
+        - ip_cidr:
+            match: 203.119.0.0/16
+            no_resolve: true
+        - dest_port:
+            match: "443"
+        - protocol:
+            match: tcp
+        - not:
+            match:
+              protocol:
+                match: https
+      policy: REJECT
+  - and:
+      match:
+        - ip_cidr:
+            match: 106.11.0.0/16
+            no_resolve: true
+        - protocol:
+            match: quic
+      policy: REJECT
+  - and:
+      match:
+        - ip_cidr:
+            match: 106.11.0.0/16
+            no_resolve: true
+        - dest_port:
+            match: "443"
+        - protocol:
+            match: tcp
+        - not:
+            match:
+              protocol:
+                match: https
+      policy: REJECT
+  - and:
+      match:
+        - ip_cidr:
+            match: 140.205.0.0/16
+            no_resolve: true
+        - protocol:
+            match: quic
+      policy: REJECT
+  - and:
+      match:
+        - ip_cidr:
+            match: 140.205.0.0/16
+            no_resolve: true
+        - dest_port:
+            match: "443"
+        - protocol:
+            match: tcp
+        - not:
+            match:
+              protocol:
+                match: https
+      policy: REJECT
+  # ---- 上游 XinG9 规则补齐（DIRECT 保活 + 广告统计域）----
+  - domain:
+      match: atoken.m.taobao.com
+      policy: DIRECT
+  - domain:
+      match: ossgw.alicdn.com
+      policy: DIRECT
+  - domain:
+      match: hudong.alicdn.com
+      policy: DIRECT
+  - domain_suffix:
+      match: tanx.com
+      policy: REJECT
+  - domain:
+      match: adashx.m.taobao.com
+      policy: REJECT
+  - domain:
+      match: h-adashx.ut.taobao.com
+      policy: REJECT
+  - domain:
+      match: mtl.alibaba-inc.com
+      policy: REJECT
   # ---- 淘宝 / 天猫：广告与统计域（fmz200 + R-Store 合并去重）----
   - domain_suffix:
       match: apoll.m.taobao.com
@@ -325,6 +515,9 @@ rules:
       policy: REJECT
   # ---- 闲鱼 ----
 url_rewrites:
+  # 上游 XinG9：amdc 移动调度（appkey=21380790）拒绝
+  - match: '^https?:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch\?.*appkey=21380790'
+    location: http://reject/
   # ---- 淘宝 / 天猫：开屏与广告配置接口 ----
   # 冲突裁决：fmz200 用 map-local（2026-11-11），R-Store 用 reject（2026-05-09）；
   # 开屏类接口按 fail-closed 取 reject（详见 alibaba.report.md）
@@ -335,6 +528,52 @@ url_rewrites:
   # ---- 闲鱼 ----
   - match: '^https?:\/\/mdn\.alicdn\.com\/imgextra\/i1\/.*-tps-180-180\.gif$'
     location: http://reject-img/
+
+header_rewrites:
+  # 上游 XinG9 [Header Rewrite] 原样转原生：强制 gzip 并删 zstd/字典压缩头，
+  # 否则 mtop 响应为 zstd/字典压缩，脚本与 jq 读不到 JSON 全部透传
+  - replace:
+      match: '^https?:\/\/(?:(?:guide-acs|trade-acs)\.m\.taobao\.com|waimai-guide\.ele\.me)\/gw\/'
+      name: Accept-Encoding
+      value: gzip
+      type: request
+  - delete:
+      match: '^https?:\/\/(?:(?:guide-acs|trade-acs)\.m\.taobao\.com|waimai-guide\.ele\.me)\/gw\/'
+      name: available-dictionary
+      type: request
+  - delete:
+      match: '^https?:\/\/(?:(?:guide-acs|trade-acs)\.m\.taobao\.com|waimai-guide\.ele\.me)\/gw\/'
+      name: Available-Dictionary
+      type: request
+  - delete:
+      match: '^https?:\/\/(?:(?:guide-acs|trade-acs)\.m\.taobao\.com|waimai-guide\.ele\.me)\/gw\/'
+      name: x-zstd
+      type: request
+  - delete:
+      match: '^https?:\/\/(?:(?:guide-acs|trade-acs)\.m\.taobao\.com|waimai-guide\.ele\.me)\/gw\/'
+      name: X-Zstd
+      type: request
+  - replace:
+      match: '^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.(?:taobao\.(?!idle)|(?:tmall|alibaba|relationrecommend|trade|cainiao|cnmd|cnt|com\.cainiao|alsc|guge)\.)'
+      name: Accept-Encoding
+      value: gzip
+      type: request
+  - delete:
+      match: '^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.(?:taobao\.(?!idle)|(?:tmall|alibaba|relationrecommend|trade|cainiao|cnmd|cnt|com\.cainiao|alsc|guge)\.)'
+      name: available-dictionary
+      type: request
+  - delete:
+      match: '^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.(?:taobao\.(?!idle)|(?:tmall|alibaba|relationrecommend|trade|cainiao|cnmd|cnt|com\.cainiao|alsc|guge)\.)'
+      name: Available-Dictionary
+      type: request
+  - delete:
+      match: '^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.(?:taobao\.(?!idle)|(?:tmall|alibaba|relationrecommend|trade|cainiao|cnmd|cnt|com\.cainiao|alsc|guge)\.)'
+      name: x-zstd
+      type: request
+  - delete:
+      match: '^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.(?:taobao\.(?!idle)|(?:tmall|alibaba|relationrecommend|trade|cainiao|cnmd|cnt|com\.cainiao|alsc|guge)\.)'
+      name: X-Zstd
+      type: request
 
 body_rewrites:
   # ================= 淘宝 =================
@@ -402,7 +641,7 @@ map_locals:
     headers:
       Content-Type: application/json
     body: '{}'
-  - match: '^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.(volvo\.secondfloor\.getconfig|wireless\.home\.newface\.awesome\.get)'
+  - match: '^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.volvo\.secondfloor\.getconfig'
     status_code: 200
     headers:
       Content-Type: application/json
@@ -429,11 +668,87 @@ map_locals:
       Content-Type: application/json
     body: '{}'
   # ================= 闲鱼 =================
+  # ---- 上游 XinG9 [Map Local] 补齐 ----
+  - match: '^https?:\/\/poplayer\.template\.alibaba\.com\/'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.taobao\.wireless\.home\.splash\.awesome\.get\/'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.taobao\.homepage\.miniapp\.secondfloor\.getconfig\/'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.taobao\.auge\.delivery\.private\.popup\.control\/'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.taobao\.social\.pop\.get\/'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.taobao\.detail\.assistant\.float\.get\/'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.taobao\.wireless\.home\.pop\.fatigue\.record\/'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/waimai-guide\.ele\.me\/gw\/mtop\.alsc\.upp\.tbet\.(?:send|floatrodassetquery)\/'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.cainiao\.pickup\.xy\.query\.user\.growth\/'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.cnmd\.pickup\.ads\.show\.queryadvertisement\/'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.cnmd\.cnt\.netflow\.ads\.show\/'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.cnmd\.pickup\.ads\.reply\.replyexpose\.batch\/'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.(?:cnt|cainiao\.nbnetflow)\.reply\.taouser\.expose\.mreply\/'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.cainiao\.pickup\.(?:identity\.popup\.getnextpopupforidentitycode|popup\.getnextpickuppopup|xiaoyuan\.queryorderawardpopup|xy\.resource\.home\.footer)\/'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
+  - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.com\.cainiao\.pickup\.user\.queryusergrowthadvertise\/'
+    status_code: 200
+    headers:
+      Content-Type: application/json
+    body: '{}'
 scriptings:
   - http_request:
       name: "淘宝非首页推荐流0ms拦截"
       match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.relationrecommend\.newfacerecommend\.recommend\/'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/taobao.js?v=1'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/taobao.js?v=2'
       env:
         hide_home_icon_bar: "{{{隐藏首页金刚区图标栏}}}"
         tab_hide_shangou: "{{{隐藏顶栏闪购}}}"
@@ -465,7 +780,7 @@ scriptings:
   - http_response:
       name: "淘宝首页精简"
       match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.(?:get|recommend|homepage\.recommend|update)|refresh)|relationrecommend\.newfacerecommend\.recommend)\/'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/taobao.js?v=1'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/taobao.js?v=2'
       env:
         hide_home_icon_bar: "{{{隐藏首页金刚区图标栏}}}"
         tab_hide_shangou: "{{{隐藏顶栏闪购}}}"
@@ -497,7 +812,7 @@ scriptings:
   - http_response:
       name: "我的淘宝精简"
       match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.(?:reborn\.mclaren(?:\.(?:async|stream|pageback\.stream))?|mclaren\.menue\.(?:get|general\.view)|volvo\.mytaobao)\/'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/taobao.js?v=1'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/taobao.js?v=2'
       env:
         hide_home_icon_bar: "{{{隐藏首页金刚区图标栏}}}"
         tab_hide_shangou: "{{{隐藏顶栏闪购}}}"
@@ -529,7 +844,7 @@ scriptings:
   - http_response:
       name: "淘宝全站去广告与净化"
       match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:trade\.(?:(?:query|update)\.bag|receipt\.rendersimplepaysuccess)|relationrecommend\.wirelessrecommend\.recommend\/(?:1|2)\.0|taobao\.(?:detail\.data\.get|newbuy\.data\.(?:adjust|build)|bentley\.plugin\.account\.batch|wireless\.amp\.imba\.sync\.rebase|alimp\.bentley\.msg\.deliver|shot\.resources\.load|upp\.service\.gateway|mp\.ucp\.forward\.gateway|regera\.searchbar\.get)|trade\.order\.build|guge\.guangguang\.redpoint)\/'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/taobao.js?v=1'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/taobao.js?v=2'
       env:
         hide_home_icon_bar: "{{{隐藏首页金刚区图标栏}}}"
         tab_hide_shangou: "{{{隐藏顶栏闪购}}}"
@@ -561,7 +876,7 @@ scriptings:
   - http_response:
       name: "淘宝闪购精简"
       match: '^https?:\/\/waimai-guide\.ele\.me\/gw\/mtop\.alsc\.(?:eleme\.miniapp\.(?:collection\.)?homepagev1(?:\.meishi)?|channel\.eat\.homepagev1|card\.carddatarecallfacade|newretail\.drug\.channelv1(?:\.collection)?)\/'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/taobao.js?v=1'
+      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/taobao.js?v=2'
       env:
         hide_home_icon_bar: "{{{隐藏首页金刚区图标栏}}}"
         tab_hide_shangou: "{{{隐藏顶栏闪购}}}"
@@ -594,6 +909,7 @@ mitm:
   hostnames:
     - acs.m.taobao.com
     - guide-acs.m.taobao.com
+    - trade-acs.m.taobao.com
     - poplayer.template.alibaba.com
     - heic.alicdn.com
     - waimai-guide.ele.me
