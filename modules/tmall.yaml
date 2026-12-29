@@ -1,10 +1,12 @@
 # 天猫去广告（2026-12-29 由合集模块 alibaba.yaml 拆分单 APP 模块；模块启用开关即总开关）
-# 样板参数真开关（2026-12-29）：上游 XinG9 Tmall [Argument] 9 switch 经 compat_arguments +
-# compat_arguments_schema 双声明（中文键、options true/false 出 Toggle，结构参考 nekosayax/bilibiliEx
-# bilibiliEx.yaml），每条 scripting 以 arguments._compat.$argument 以 query 串注入上游脚本
-# （左侧上游原键、右侧中文键占位符；脚本按字符串 true/false 解析）。true=隐藏，默认全 true，
-# 与上游 plugin/脚本内默认值一致。不加 env_schema（上游脚本只读 $argument）。
-# 真机待验证：样板参数区是否渲染 Toggle、拨动后占位符替换值是否随之变化并传入脚本。
+# 2026-12-29 折中版：原生外壳 + XinG9 上游脚本直链兼容运行；补上游 Tmall.plugin 的
+# [Rule] QUIC/非 HTTPS 防绕过与广告域、[Rewrite] header 改写（强制 gzip 删 zstd 头）
+# 与 4 条 reject-dict，MITM 按上游补 waimai-guide.ele.me、poplayer.template.alibaba.com。
+# 9 个开关走 compat_arguments + compat_arguments_schema 双声明（中文键、options true/false
+# 出 Toggle），每条 scripting 以 arguments._compat.$argument 以 query 串注入上游脚本
+# （左侧上游原键、右侧中文键占位符；上游脚本 parseArgs() 只解析 key=true&... 串，
+# JSON 串无 "=" 会被全忽略回默认值，勿改 JSON）。true=隐藏，默认全 true，与上游一致。
+# 未真机实测：Toggle 拨动后注入值是否随之变化并传入脚本。
 # 阿里系去广告
 # ============
 # 淘宝 / 天猫 / 支付宝 / 闲鱼 去广告与净化
@@ -56,15 +58,15 @@ author: 奶思, zirawell, 树先生, 怎么肥事, 杏九
 homepage: https://github.com/Yatfay/Egern
 icon: https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/15/17/7e/15177e0c-fc52-07f2-4abc-9131b26c93cd/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg
 compat_arguments:
-  "首页隐藏领现金": true
-  "首页隐藏搜索框下方热词": true
-  "首页隐藏金刚区图标栏": true
-  "首页隐藏促销直播红包卡片": true
-  "隐藏顶栏阿里健康": true
-  "隐藏顶栏国补": true
-  "隐藏顶栏百补": true
-  "我的天猫隐藏领券与资产卡": true
-  "我的天猫隐藏功能图标栏": true
+  "首页隐藏领现金": "true"
+  "首页隐藏搜索框下方热词": "true"
+  "首页隐藏金刚区图标栏": "true"
+  "首页隐藏促销直播红包卡片": "true"
+  "隐藏顶栏阿里健康": "true"
+  "隐藏顶栏国补": "true"
+  "隐藏顶栏百补": "true"
+  "我的天猫隐藏领券与资产卡": "true"
+  "我的天猫隐藏功能图标栏": "true"
 compat_arguments_schema:
   "首页隐藏领现金":
     name: '首页隐藏领现金'
@@ -120,13 +122,161 @@ compat_arguments_schema:
     options:
       - 'true'
       - 'false'
+rules:
+  # ---- QUIC/非 HTTPS 防绕过（上游 XinG9 Tmall.plugin [Rule] 原样转原生）----
+  - and:
+      match:
+        - domain:
+            match: acs.m.taobao.com
+        - dest_port:
+            match: "443"
+        - not:
+            match:
+              protocol:
+                match: https
+      policy: REJECT
+  - and:
+      match:
+        - domain:
+            match: guide-acs.m.taobao.com
+        - dest_port:
+            match: "443"
+        - not:
+            match:
+              protocol:
+                match: https
+      policy: REJECT
+  - and:
+      match:
+        - domain:
+            match: trade-acs.m.taobao.com
+        - dest_port:
+            match: "443"
+        - not:
+            match:
+              protocol:
+                match: https
+      policy: REJECT
+  - and:
+      match:
+        - domain:
+            match: waimai-guide.ele.me
+        - dest_port:
+            match: "443"
+        - not:
+            match:
+              protocol:
+                match: https
+      policy: REJECT
+  - and:
+      match:
+        - domain:
+            match: acs.m.taobao.com
+        - protocol:
+            match: quic
+      policy: REJECT
+  - and:
+      match:
+        - domain:
+            match: guide-acs.m.taobao.com
+        - protocol:
+            match: quic
+      policy: REJECT
+  - and:
+      match:
+        - domain:
+            match: trade-acs.m.taobao.com
+        - protocol:
+            match: quic
+      policy: REJECT
+  - and:
+      match:
+        - domain:
+            match: waimai-guide.ele.me
+        - protocol:
+            match: quic
+      policy: REJECT
+  # ---- 广告域（上游 [Rule] 原样）----
+  - domain_suffix:
+      match: tanx.com
+      policy: REJECT
+  - domain:
+      match: adashx.m.taobao.com
+      policy: REJECT
+  - domain:
+      match: h-adashx.ut.taobao.com
+      policy: REJECT
+  - domain:
+      match: adashbc.ut.taobao.com
+      policy: REJECT
+  - domain:
+      match: adashxgc.ut.taobao.com
+      policy: REJECT
+  - domain:
+      match: mtl.alibaba-inc.com
+      policy: REJECT
+url_rewrites:
+  # 上游 [Rewrite] reject-dict 原样转原生
+  - match: '^https?:\/\/poplayer\.template\.alibaba\.com\/'
+    location: http://reject-dict/
+  - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.tmall\.rpm\.splash\.query\/'
+    location: http://reject-dict/
+  - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.tmall\.fc\.resource\.fatigue\.expose\/'
+    location: http://reject-dict/
+  - match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.alibaba\.tmall\.app\.ad\.event\.report\/'
+    location: http://reject-dict/
+header_rewrites:
+  # 上游 XinG9 Tmall.plugin [Rewrite] header 段原样转原生：强制 gzip 并删
+  # zstd/字典压缩头，否则 mtop 响应为 zstd/字典压缩，脚本读不到 JSON 全部透传
+  - replace:
+      match: '^http:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch\?.*appkey=12615387'
+      name: Accept-Encoding
+      value: gzip
+      type: request
+  - delete:
+      match: '^http:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch\?.*appkey=12615387'
+      name: available-dictionary
+      type: request
+  - delete:
+      match: '^http:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch\?.*appkey=12615387'
+      name: Available-Dictionary
+      type: request
+  - delete:
+      match: '^http:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch\?.*appkey=12615387'
+      name: x-zstd
+      type: request
+  - delete:
+      match: '^http:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch\?.*appkey=12615387'
+      name: X-Zstd
+      type: request
+  - replace:
+      match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.(?:tmall\.(?:infinity\.gateway\.execute|recommend\.trade\.rec\.feeds)|tmallx\.search\.(?:placeholder|searchsign|hq|hotsalelist4xservice)|fc\.(?:resource\.(?:tacdata|data|float\.protocol)\.get|touch\.msgbox(?:frontfacade\.querymodulesconfig|\.topcard\.get)))\/'
+      name: Accept-Encoding
+      value: gzip
+      type: request
+  - delete:
+      match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.(?:tmall\.(?:infinity\.gateway\.execute|recommend\.trade\.rec\.feeds)|tmallx\.search\.(?:placeholder|searchsign|hq|hotsalelist4xservice)|fc\.(?:resource\.(?:tacdata|data|float\.protocol)\.get|touch\.msgbox(?:frontfacade\.querymodulesconfig|\.topcard\.get)))\/'
+      name: available-dictionary
+      type: request
+  - delete:
+      match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.(?:tmall\.(?:infinity\.gateway\.execute|recommend\.trade\.rec\.feeds)|tmallx\.search\.(?:placeholder|searchsign|hq|hotsalelist4xservice)|fc\.(?:resource\.(?:tacdata|data|float\.protocol)\.get|touch\.msgbox(?:frontfacade\.querymodulesconfig|\.topcard\.get)))\/'
+      name: Available-Dictionary
+      type: request
+  - delete:
+      match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.(?:tmall\.(?:infinity\.gateway\.execute|recommend\.trade\.rec\.feeds)|tmallx\.search\.(?:placeholder|searchsign|hq|hotsalelist4xservice)|fc\.(?:resource\.(?:tacdata|data|float\.protocol)\.get|touch\.msgbox(?:frontfacade\.querymodulesconfig|\.topcard\.get)))\/'
+      name: x-zstd
+      type: request
+  - delete:
+      match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.(?:tmall\.(?:infinity\.gateway\.execute|recommend\.trade\.rec\.feeds)|tmallx\.search\.(?:placeholder|searchsign|hq|hotsalelist4xservice)|fc\.(?:resource\.(?:tacdata|data|float\.protocol)\.get|touch\.msgbox(?:frontfacade\.querymodulesconfig|\.topcard\.get)))\/'
+      name: X-Zstd
+      type: request
 scriptings:
   - http_response:
       name: "天猫AMDC清洗"
       match: '^http:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch\?.*appkey=12615387'
       script_url: "https://raw.githubusercontent.com/xingjiu29/Tmall/refs/heads/main/Tmall.js"
       arguments:
-        _compat.$argument: "{\"home_hide_cash_icon\":{{{首页隐藏领现金}}},\"home_hide_hot_words\":{{{首页隐藏搜索框下方热词}}},\"home_hide_icon_bar\":{{{首页隐藏金刚区图标栏}}},\"home_hide_promo_cards\":{{{首页隐藏促销直播红包卡片}}},\"tab_hide_alihealth\":{{{隐藏顶栏阿里健康}}},\"tab_hide_guobu\":{{{隐藏顶栏国补}}},\"tab_hide_baibu\":{{{隐藏顶栏百补}}},\"mine_hide_coupon_card\":{{{我的天猫隐藏领券与资产卡}}},\"mine_hide_icon_bar\":{{{我的天猫隐藏功能图标栏}}}}"
+        _compat.$argument: "home_hide_cash_icon={{{首页隐藏领现金}}}&home_hide_hot_words={{{首页隐藏搜索框下方热词}}}&home_hide_icon_bar={{{首页隐藏金刚区图标栏}}}&home_hide_promo_cards={{{首页隐藏促销直播红包卡片}}}&tab_hide_alihealth={{{隐藏顶栏阿里健康}}}&tab_hide_guobu={{{隐藏顶栏国补}}}&tab_hide_baibu={{{隐藏顶栏百补}}}&mine_hide_coupon_card={{{我的天猫隐藏领券与资产卡}}}&mine_hide_icon_bar={{{我的天猫隐藏功能图标栏}}}"
       timeout: 5
       body_required: true
       max_size: 10485760
@@ -135,7 +285,7 @@ scriptings:
       match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.(?:tmall\.(?:fc\.resource\.popplayer\.precheck|recommend\.trade\.rec\.feeds)|fc\.(?:resource\.(?:float\.protocol|data)\.get|touch\.msgbox\.topcard\.get)|tmallx\.search\.(?:searchsign|hq|hotsalelist4xservice))\/'
       script_url: "https://raw.githubusercontent.com/xingjiu29/Tmall/refs/heads/main/Tmall.js"
       arguments:
-        _compat.$argument: "{\"home_hide_cash_icon\":{{{首页隐藏领现金}}},\"home_hide_hot_words\":{{{首页隐藏搜索框下方热词}}},\"home_hide_icon_bar\":{{{首页隐藏金刚区图标栏}}},\"home_hide_promo_cards\":{{{首页隐藏促销直播红包卡片}}},\"tab_hide_alihealth\":{{{隐藏顶栏阿里健康}}},\"tab_hide_guobu\":{{{隐藏顶栏国补}}},\"tab_hide_baibu\":{{{隐藏顶栏百补}}},\"mine_hide_coupon_card\":{{{我的天猫隐藏领券与资产卡}}},\"mine_hide_icon_bar\":{{{我的天猫隐藏功能图标栏}}}}"
+        _compat.$argument: "home_hide_cash_icon={{{首页隐藏领现金}}}&home_hide_hot_words={{{首页隐藏搜索框下方热词}}}&home_hide_icon_bar={{{首页隐藏金刚区图标栏}}}&home_hide_promo_cards={{{首页隐藏促销直播红包卡片}}}&tab_hide_alihealth={{{隐藏顶栏阿里健康}}}&tab_hide_guobu={{{隐藏顶栏国补}}}&tab_hide_baibu={{{隐藏顶栏百补}}}&mine_hide_coupon_card={{{我的天猫隐藏领券与资产卡}}}&mine_hide_icon_bar={{{我的天猫隐藏功能图标栏}}}"
       timeout: 5
       body_required: true
       max_size: 10485760
@@ -144,7 +294,7 @@ scriptings:
       match: '^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.(?:tmall\.(?:infinity\.gateway\.execute|recommend\.trade\.rec\.feeds)|tmallx\.search\.(?:placeholder|searchsign|hq|hotsalelist4xservice)|fc\.(?:resource\.(?:tacdata|data|float\.protocol)\.get|touch\.msgbox(?:frontfacade\.querymodulesconfig|\.topcard\.get)))\/'
       script_url: "https://raw.githubusercontent.com/xingjiu29/Tmall/refs/heads/main/Tmall.js"
       arguments:
-        _compat.$argument: "{\"home_hide_cash_icon\":{{{首页隐藏领现金}}},\"home_hide_hot_words\":{{{首页隐藏搜索框下方热词}}},\"home_hide_icon_bar\":{{{首页隐藏金刚区图标栏}}},\"home_hide_promo_cards\":{{{首页隐藏促销直播红包卡片}}},\"tab_hide_alihealth\":{{{隐藏顶栏阿里健康}}},\"tab_hide_guobu\":{{{隐藏顶栏国补}}},\"tab_hide_baibu\":{{{隐藏顶栏百补}}},\"mine_hide_coupon_card\":{{{我的天猫隐藏领券与资产卡}}},\"mine_hide_icon_bar\":{{{我的天猫隐藏功能图标栏}}}}"
+        _compat.$argument: "home_hide_cash_icon={{{首页隐藏领现金}}}&home_hide_hot_words={{{首页隐藏搜索框下方热词}}}&home_hide_icon_bar={{{首页隐藏金刚区图标栏}}}&home_hide_promo_cards={{{首页隐藏促销直播红包卡片}}}&tab_hide_alihealth={{{隐藏顶栏阿里健康}}}&tab_hide_guobu={{{隐藏顶栏国补}}}&tab_hide_baibu={{{隐藏顶栏百补}}}&mine_hide_coupon_card={{{我的天猫隐藏领券与资产卡}}}&mine_hide_icon_bar={{{我的天猫隐藏功能图标栏}}}"
       timeout: 15
       body_required: true
       max_size: 10485760
@@ -153,3 +303,5 @@ mitm:
     - acs.m.taobao.com
     - guide-acs.m.taobao.com
     - trade-acs.m.taobao.com
+    - waimai-guide.ele.me
+    - poplayer.template.alibaba.com
