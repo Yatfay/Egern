@@ -1,0 +1,293 @@
+# 车来了去广告（2026-12-29 由 CaoXiaoMann Surge 模块转 Egern 原生，单 APP 单模块）
+# 上游：CaoXiaoMann/XiaoMan CheLaiLe.sgmodule（车来了 7.6.7，不拦截公交业务接口）
+# 纯声明式转换：DOMAIN/DOMAIN-SUFFIX REJECT + URL Rewrite reject 转 url_rewrites http://reject/，无脚本。
+# 分组开关 compat 双声明真 Toggle，默认 false=拦截开启；image3 整域为上游可选注释项，默认不拦。
+name: 车来了去广告
+description: 车来了去广告与埋点拦截，不拦截公交业务接口；样板参数区可分组关闭拦截。
+author: CaoXiaoMann
+homepage: https://github.com/CaoXiaoMann/XiaoMan
+icon: https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Chelaile.png
+compat_arguments:
+  "关闭车来了自有广告域拦截": "false"
+  "关闭第三方广告联盟拦截": "false"
+  "关闭广告接口改写拦截": "false"
+  "不拦截image3整域": "true"
+compat_arguments_schema:
+  "关闭车来了自有广告域拦截":
+    name: "关闭车来了自有广告域拦截"
+    default_value: "false"
+    options: ["true", "false"]
+  "关闭第三方广告联盟拦截":
+    name: "关闭第三方广告联盟拦截"
+    default_value: "false"
+    options: ["true", "false"]
+  "关闭广告接口改写拦截":
+    name: "关闭广告接口改写拦截"
+    default_value: "false"
+    options: ["true", "false"]
+  "不拦截image3整域":
+    name: "不拦截image3整域"
+    default_value: "true"
+    options: ["true", "false"]
+rules:
+  - domain:
+      match: ad.chelaile.net.cn
+      policy: REJECT
+      disabled: {{{关闭车来了自有广告域拦截}}}
+  - domain:
+      match: atrace.chelaile.net.cn
+      policy: REJECT
+      disabled: {{{关闭车来了自有广告域拦截}}}
+  - domain:
+      match: logs.chelaile.net.cn
+      policy: REJECT
+      disabled: {{{关闭车来了自有广告域拦截}}}
+  - domain_suffix:
+      match: smartimg.chelaile.net.cn
+      policy: REJECT
+      disabled: {{{关闭车来了自有广告域拦截}}}
+  - domain_suffix:
+      match: yg84.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain_suffix:
+      match: pangolin-sdk-toutiao.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain_suffix:
+      match: pangolin-sdk-toutiao1.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain_suffix:
+      match: pangolin-sdk-toutiao-b.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain_suffix:
+      match: pglstatp-toutiao.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain_suffix:
+      match: ctobsnssdk.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: lf-cdn-tos.bytescm.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: webcast-open.douyin.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: mssdk.volces.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: apmplus.volces.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: vod-license-m.volccdn.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: mi.gdt.qq.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: win.gdt.qq.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: v2mi.gdt.qq.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: c3.gdt.qq.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: v.gdt.qq.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: t.gdt.qq.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: v3.gdt.qq.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: sdk.e.qq.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: sdkquic.e.qq.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: tdid.m.qq.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: pgdt.ugdtimg.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: adsmind.ugdtimg.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: qzs.gdtimg.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: tencent-ssp.66mobi.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain_suffix:
+      match: mobads.baidu.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: mobads-logs.baidu.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain_suffix:
+      match: pos.baidu.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain_suffix:
+      match: sofire.baidu.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: nadvideo2.baidu.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: feed-image.baidu.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain_suffix:
+      match: jomoxc.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain_suffix:
+      match: 1rtb.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: rtb.julang.taobao.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: qh-material.taobao.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: gungnir.xiaojukeji.com
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: orzonera.yingt.fun
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: ali-stats.jpush.cn
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain:
+      match: gd-stats.jpush.cn
+      policy: REJECT
+      disabled: {{{关闭第三方广告联盟拦截}}}
+  - domain_suffix:
+      match: image3.chelaile.net.cn
+      policy: REJECT
+      disabled: {{{不拦截image3整域}}}
+url_rewrites:
+  - match: '^https?:\/\/(api|cdn\.api)\.chelaile\.net\.cn\/goocity\/flowPos\/home\?.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/(api|cdn\.api)\.chelaile\.net\.cn\/goocity\/flowPos\/listByPos\?.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/(api|cdn\.api)\.chelaileapp\.cn\/goocity\/flowPos\/home\?.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/(api|cdn\.api)\.chelaileapp\.cn\/goocity\/flowPos\/listByPos\?.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/(api|cdn\.api)\.chelaile\.net\.cn\/adpub\/sdk\/adConfig\?.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/(api|cdn\.api)\.chelaileapp\.cn\/adpub\/sdk\/adConfig\?.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/(api|cdn\.api)\.chelaileapp\.cn\/encourage\/activity\/control\?.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/(api|cdn\.api)\.chelaile\.net\.cn\/encourage\/activity\/control\?.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/(api|cdn\.api)\.chelaile\.net\.cn\/adpub\/.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/(api|cdn\.api)\.chelaileapp\.cn\/adpub\/.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/(api|cdn\.api)\.chelaile(?:app)?(?:\.net)?\.cn\/DataAnalysisInfo\/.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/pic1\.chelaile\.net\.cn\/adv\/.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/land\.yg84\.com\/jdl\/assets\/.*\.(?:jpe?g|png|webp).*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/image3\.chelaile\.net\.cn\/qb5ZXXzk\.png.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/land\.yg84\.com\/jdl\/.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/quanyi\.yh-jiudian\.com\/activity8\/.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/[^\/]*chelaileapp\.cn\/goocity\/advert\/.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/[^\/]*chelaileapp\.cn\/feserver\/vip-page\/images\/.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/[^\/]*chelaile\.net\.cn\/goocity\/advert\/.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/[^\/]*chelaile\.net\.cn\/feserver\/vip-page\/images\/.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/api-access\.pangolin-sdk-toutiao(?:1)?\.com\/api\/ad\/union\/sdk\/.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/adx\.yg84\.com\/sdk\/ad\/.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+  - match: '^https?:\/\/mobads\.baidu\.com\/.*'
+    location: http://reject/
+    disabled: {{{关闭广告接口改写拦截}}}
+mitm:
+  hostnames:
+    - api.chelaile.net.cn
+    - cdn.api.chelaile.net.cn
+    - api.chelaileapp.cn
+    - cdn.api.chelaileapp.cn
+    - pic1.chelaile.net.cn
+    - image3.chelaile.net.cn
+    - land.yg84.com
+    - adx.yg84.com
+    - api-access.pangolin-sdk-toutiao.com
+    - api-access.pangolin-sdk-toutiao1.com
+    - mobads.baidu.com
+    - "*.chelaileapp.cn"
+    - "*.chelaile.net.cn"
