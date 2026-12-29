@@ -371,15 +371,7 @@ scriptings:
   - http_response:
       name: 美团外卖协议降级
       match: '^https?:\/\/(?:portal-portm|h)\.meituan\.com\/horn_ios\/mergeRequest'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/meituan-waimai.js?v=4'
-      env:
-        hide_tab_shenquan: "{{{外卖·隐藏底栏神券}}}"
-        hide_mine_assets: "{{{外卖·隐藏我的资产}}}"
-        hide_mine_wallet: "{{{外卖·隐藏我的钱包}}}"
-        hide_mine_recommend: "{{{外卖·隐藏我的更多推荐}}}"
-        hide_mine_favorite: "{{{外卖·隐藏我的收藏}}}"
-        hide_mine_functions: "{{{外卖·隐藏我的功能}}}"
-        hide_mine_services: "{{{外卖·隐藏我的服务}}}"
+      script_url: 'https://raw.githubusercontent.com/xingjiu29/Meituan-Waimai/refs/heads/main/Meituan%20Waimai.js'
       arguments:
         _compat.$argument: "{\"hide_tab_shenquan\":{{{外卖·隐藏底栏神券}}},\"hide_mine_assets\":{{{外卖·隐藏我的资产}}},\"hide_mine_wallet\":{{{外卖·隐藏我的钱包}}},\"hide_mine_recommend\":{{{外卖·隐藏我的更多推荐}}},\"hide_mine_favorite\":{{{外卖·隐藏我的收藏}}},\"hide_mine_functions\":{{{外卖·隐藏我的功能}}},\"hide_mine_services\":{{{外卖·隐藏我的服务}}},\"LogLevel\":\"off\"}"
       body_required: true
@@ -388,15 +380,7 @@ scriptings:
   - http_response:
       name: 美团外卖主接口净化
       match: '^https?:\/\/wmapi\.meituan\.com\/api\/(?:v7\/(?:openscreen|startpicture|loadInfo|poi\/search\/home\/hotlabelandhistory|poi\/order\/recommedproduct)|v6\/(?:home\/(?:bottom\/(?:tabs|resources)|topbuoy|sidebar|second\/floor|feeds\/(?:rcmdboard|tabs|mainlist)|pickup\/(?:header|list))|channel\/feeds\/(?:rcmd|tabs|list)|task\/mvpcoupon\/valid)|dsp\/getwindows|home\/message\/entrance|chat\/v1\/chatbot|search\/guide\/ranks|v13\/search\/promotionwords|v12\/order\/status|v1\/wmorder\/wmOrderDetailFeed|crossShopPurchase\/detailPage|v8\/(?:act\/getinfo|order\/getuserorders)|v10\/user\/functions\/list|shop\/common\/feed)(?:\?|$)'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/meituan-waimai.js?v=4'
-      env:
-        hide_tab_shenquan: "{{{外卖·隐藏底栏神券}}}"
-        hide_mine_assets: "{{{外卖·隐藏我的资产}}}"
-        hide_mine_wallet: "{{{外卖·隐藏我的钱包}}}"
-        hide_mine_recommend: "{{{外卖·隐藏我的更多推荐}}}"
-        hide_mine_favorite: "{{{外卖·隐藏我的收藏}}}"
-        hide_mine_functions: "{{{外卖·隐藏我的功能}}}"
-        hide_mine_services: "{{{外卖·隐藏我的服务}}}"
+      script_url: 'https://raw.githubusercontent.com/xingjiu29/Meituan-Waimai/refs/heads/main/Meituan%20Waimai.js'
       arguments:
         _compat.$argument: "{\"hide_tab_shenquan\":{{{外卖·隐藏底栏神券}}},\"hide_mine_assets\":{{{外卖·隐藏我的资产}}},\"hide_mine_wallet\":{{{外卖·隐藏我的钱包}}},\"hide_mine_recommend\":{{{外卖·隐藏我的更多推荐}}},\"hide_mine_favorite\":{{{外卖·隐藏我的收藏}}},\"hide_mine_functions\":{{{外卖·隐藏我的功能}}},\"hide_mine_services\":{{{外卖·隐藏我的服务}}},\"LogLevel\":\"off\"}"
       body_required: true
@@ -405,15 +389,7 @@ scriptings:
   - http_response:
       name: 美团外卖闪购净化
       match: '^https?:\/\/scapi\.waimai\.meituan\.com\/api\/(?:v1\/(?:vision\/(?:page|modules)\/sc-native-home2|activity\/(?:banner|dialog))|v12\/poi\/supermarket\/channelpage)(?:\?|$)'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/meituan-waimai.js?v=4'
-      env:
-        hide_tab_shenquan: "{{{外卖·隐藏底栏神券}}}"
-        hide_mine_assets: "{{{外卖·隐藏我的资产}}}"
-        hide_mine_wallet: "{{{外卖·隐藏我的钱包}}}"
-        hide_mine_recommend: "{{{外卖·隐藏我的更多推荐}}}"
-        hide_mine_favorite: "{{{外卖·隐藏我的收藏}}}"
-        hide_mine_functions: "{{{外卖·隐藏我的功能}}}"
-        hide_mine_services: "{{{外卖·隐藏我的服务}}}"
+      script_url: 'https://raw.githubusercontent.com/xingjiu29/Meituan-Waimai/refs/heads/main/Meituan%20Waimai.js'
       arguments:
         _compat.$argument: "{\"hide_tab_shenquan\":{{{外卖·隐藏底栏神券}}},\"hide_mine_assets\":{{{外卖·隐藏我的资产}}},\"hide_mine_wallet\":{{{外卖·隐藏我的钱包}}},\"hide_mine_recommend\":{{{外卖·隐藏我的更多推荐}}},\"hide_mine_favorite\":{{{外卖·隐藏我的收藏}}},\"hide_mine_functions\":{{{外卖·隐藏我的功能}}},\"hide_mine_services\":{{{外卖·隐藏我的服务}}},\"LogLevel\":\"off\"}"
       body_required: true
@@ -422,15 +398,7 @@ scriptings:
   - http_response:
       name: 美团外卖买药净化
       match: '^https?:\/\/hcapi\.waimai\.meituan\.com\/storm\/bridge\/drug-home-page\/(?:vision-v2|feeds|poi-list-v2)(?:\?|$)'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/meituan-waimai.js?v=4'
-      env:
-        hide_tab_shenquan: "{{{外卖·隐藏底栏神券}}}"
-        hide_mine_assets: "{{{外卖·隐藏我的资产}}}"
-        hide_mine_wallet: "{{{外卖·隐藏我的钱包}}}"
-        hide_mine_recommend: "{{{外卖·隐藏我的更多推荐}}}"
-        hide_mine_favorite: "{{{外卖·隐藏我的收藏}}}"
-        hide_mine_functions: "{{{外卖·隐藏我的功能}}}"
-        hide_mine_services: "{{{外卖·隐藏我的服务}}}"
+      script_url: 'https://raw.githubusercontent.com/xingjiu29/Meituan-Waimai/refs/heads/main/Meituan%20Waimai.js'
       arguments:
         _compat.$argument: "{\"hide_tab_shenquan\":{{{外卖·隐藏底栏神券}}},\"hide_mine_assets\":{{{外卖·隐藏我的资产}}},\"hide_mine_wallet\":{{{外卖·隐藏我的钱包}}},\"hide_mine_recommend\":{{{外卖·隐藏我的更多推荐}}},\"hide_mine_favorite\":{{{外卖·隐藏我的收藏}}},\"hide_mine_functions\":{{{外卖·隐藏我的功能}}},\"hide_mine_services\":{{{外卖·隐藏我的服务}}},\"LogLevel\":\"off\"}"
       body_required: true
@@ -439,15 +407,7 @@ scriptings:
   - http_response:
       name: 美团外卖必点榜净化
       match: '^https?:\/\/i\.waimai\.meituan\.com\/i\/must-try\/(?:poi_list|common_info)(?:\?|$)'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/meituan-waimai.js?v=4'
-      env:
-        hide_tab_shenquan: "{{{外卖·隐藏底栏神券}}}"
-        hide_mine_assets: "{{{外卖·隐藏我的资产}}}"
-        hide_mine_wallet: "{{{外卖·隐藏我的钱包}}}"
-        hide_mine_recommend: "{{{外卖·隐藏我的更多推荐}}}"
-        hide_mine_favorite: "{{{外卖·隐藏我的收藏}}}"
-        hide_mine_functions: "{{{外卖·隐藏我的功能}}}"
-        hide_mine_services: "{{{外卖·隐藏我的服务}}}"
+      script_url: 'https://raw.githubusercontent.com/xingjiu29/Meituan-Waimai/refs/heads/main/Meituan%20Waimai.js'
       arguments:
         _compat.$argument: "{\"hide_tab_shenquan\":{{{外卖·隐藏底栏神券}}},\"hide_mine_assets\":{{{外卖·隐藏我的资产}}},\"hide_mine_wallet\":{{{外卖·隐藏我的钱包}}},\"hide_mine_recommend\":{{{外卖·隐藏我的更多推荐}}},\"hide_mine_favorite\":{{{外卖·隐藏我的收藏}}},\"hide_mine_functions\":{{{外卖·隐藏我的功能}}},\"hide_mine_services\":{{{外卖·隐藏我的服务}}},\"LogLevel\":\"off\"}"
       body_required: true
@@ -456,15 +416,7 @@ scriptings:
   - http_response:
       name: 美团外卖神抢手净化
       match: '^https?:\/\/sqt\.meituan\.com\/(?:s\/gateway\/mweb\/api\/(?:marketingPopup\/takeout|marketingResource\/show)|booking\/api\/marketing\/rewardBanner)(?:\?|$)'
-      script_url: 'https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/meituan-waimai.js?v=4'
-      env:
-        hide_tab_shenquan: "{{{外卖·隐藏底栏神券}}}"
-        hide_mine_assets: "{{{外卖·隐藏我的资产}}}"
-        hide_mine_wallet: "{{{外卖·隐藏我的钱包}}}"
-        hide_mine_recommend: "{{{外卖·隐藏我的更多推荐}}}"
-        hide_mine_favorite: "{{{外卖·隐藏我的收藏}}}"
-        hide_mine_functions: "{{{外卖·隐藏我的功能}}}"
-        hide_mine_services: "{{{外卖·隐藏我的服务}}}"
+      script_url: 'https://raw.githubusercontent.com/xingjiu29/Meituan-Waimai/refs/heads/main/Meituan%20Waimai.js'
       arguments:
         _compat.$argument: "{\"hide_tab_shenquan\":{{{外卖·隐藏底栏神券}}},\"hide_mine_assets\":{{{外卖·隐藏我的资产}}},\"hide_mine_wallet\":{{{外卖·隐藏我的钱包}}},\"hide_mine_recommend\":{{{外卖·隐藏我的更多推荐}}},\"hide_mine_favorite\":{{{外卖·隐藏我的收藏}}},\"hide_mine_functions\":{{{外卖·隐藏我的功能}}},\"hide_mine_services\":{{{外卖·隐藏我的服务}}},\"LogLevel\":\"off\"}"
       body_required: true
