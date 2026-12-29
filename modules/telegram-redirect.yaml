@@ -13,6 +13,11 @@ icon: "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/86/65/85/866585fb-b
 compat_arguments:
   "Telegram客户端": "Telegram"
   "SCRIPT_URL": "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/telegram-redirect.js"
+env_schema:
+  "Telegram客户端":
+    name: "Telegram客户端"
+    options: ["Telegram", "Swiftgram", "Turrit", "Reza", "Regram", "Nagram", "iMe", "Nicegram", "Lingogram"]
+    default_value: "Telegram"
 compat_arguments_desc: "Telegram客户端可选：Telegram、Swiftgram、Turrit、Reza、Regram、Nagram、iMe、Nicegram、Lingogram（填写名称，默认 Telegram）"
 scriptings:
   - http_request:

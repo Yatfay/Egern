@@ -119,6 +119,55 @@ compat_arguments:
   "关闭大众点评脚本": false
   "关闭小象超市脚本": false
   "关闭美团众包脚本": false
+env_schema:
+  "关闭美团脚本":
+    name: "关闭美团脚本"
+    options: ["true", "false"]
+    default_value: "false"
+  "关闭美团外卖脚本":
+    name: "关闭美团外卖脚本"
+    options: ["true", "false"]
+    default_value: "false"
+  "外卖·隐藏底栏神券":
+    name: "外卖·隐藏底栏神券"
+    options: ["true", "false"]
+    default_value: "true"
+  "外卖·隐藏我的资产":
+    name: "外卖·隐藏我的资产"
+    options: ["true", "false"]
+    default_value: "true"
+  "外卖·隐藏我的钱包":
+    name: "外卖·隐藏我的钱包"
+    options: ["true", "false"]
+    default_value: "true"
+  "外卖·隐藏我的更多推荐":
+    name: "外卖·隐藏我的更多推荐"
+    options: ["true", "false"]
+    default_value: "true"
+  "外卖·隐藏我的收藏":
+    name: "外卖·隐藏我的收藏"
+    options: ["true", "false"]
+    default_value: "false"
+  "外卖·隐藏我的功能":
+    name: "外卖·隐藏我的功能"
+    options: ["true", "false"]
+    default_value: "false"
+  "外卖·隐藏我的服务":
+    name: "外卖·隐藏我的服务"
+    options: ["true", "false"]
+    default_value: "false"
+  "关闭大众点评脚本":
+    name: "关闭大众点评脚本"
+    options: ["true", "false"]
+    default_value: "false"
+  "关闭小象超市脚本":
+    name: "关闭小象超市脚本"
+    options: ["true", "false"]
+    default_value: "false"
+  "关闭美团众包脚本":
+    name: "关闭美团众包脚本"
+    options: ["true", "false"]
+    default_value: "false"
 rules:
   # ---- 美团：广告 / 统计 / 日志 / HTTPDNS ----
   - domain_suffix:

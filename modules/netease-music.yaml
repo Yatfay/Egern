@@ -60,6 +60,59 @@ compat_arguments:
   "[隐藏首页]音乐合伙人": false
   "[隐藏首页]推荐专属歌单": true
   "[隐藏首页]你的专属歌单": true
+env_schema:
+  "关闭网易云音乐脚本":
+    name: "关闭网易云音乐脚本"
+    options: ["true", "false"]
+    default_value: "false"
+  "[隐藏底部]漫游标签":
+    name: "[隐藏底部]漫游标签"
+    options: ["true", "false"]
+    default_value: "true"
+  "[隐藏底部]笔记标签":
+    name: "[隐藏底部]笔记标签"
+    options: ["true", "false"]
+    default_value: "false"
+  "[隐藏底部]发现标签":
+    name: "[隐藏底部]发现标签"
+    options: ["true", "false"]
+    default_value: "true"
+  "[隐藏首页]问候语":
+    name: "[隐藏首页]问候语"
+    options: ["true", "false"]
+    default_value: "true"
+  "[隐藏首页]排行榜":
+    name: "[隐藏首页]排行榜"
+    options: ["true", "false"]
+    default_value: "false"
+  "[隐藏首页]每日推荐":
+    name: "[隐藏首页]每日推荐"
+    options: ["true", "false"]
+    default_value: "false"
+  "[隐藏首页]推荐歌单":
+    name: "[隐藏首页]推荐歌单"
+    options: ["true", "false"]
+    default_value: "false"
+  "[隐藏首页]最近常听":
+    name: "[隐藏首页]最近常听"
+    options: ["true", "false"]
+    default_value: "false"
+  "[隐藏首页]雷达歌单":
+    name: "[隐藏首页]雷达歌单"
+    options: ["true", "false"]
+    default_value: "true"
+  "[隐藏首页]音乐合伙人":
+    name: "[隐藏首页]音乐合伙人"
+    options: ["true", "false"]
+    default_value: "false"
+  "[隐藏首页]推荐专属歌单":
+    name: "[隐藏首页]推荐专属歌单"
+    options: ["true", "false"]
+    default_value: "true"
+  "[隐藏首页]你的专属歌单":
+    name: "[隐藏首页]你的专属歌单"
+    options: ["true", "false"]
+    default_value: "true"
 rules:
   - domain:
       match: iadmusicmat.music.126.net

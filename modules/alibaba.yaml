@@ -57,6 +57,23 @@ compat_arguments:
   "关闭天猫脚本": false
   "关闭支付宝脚本": false
   "关闭闲鱼脚本": false
+env_schema:
+  "关闭淘宝脚本":
+    name: "关闭淘宝脚本"
+    options: ["true", "false"]
+    default_value: "false"
+  "关闭天猫脚本":
+    name: "关闭天猫脚本"
+    options: ["true", "false"]
+    default_value: "false"
+  "关闭支付宝脚本":
+    name: "关闭支付宝脚本"
+    options: ["true", "false"]
+    default_value: "false"
+  "关闭闲鱼脚本":
+    name: "关闭闲鱼脚本"
+    options: ["true", "false"]
+    default_value: "false"
 rules:
   # ---- 淘宝 / 天猫：广告与统计域（fmz200 + R-Store 合并去重）----
   - domain_suffix:

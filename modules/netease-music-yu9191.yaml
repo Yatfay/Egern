@@ -82,6 +82,145 @@ compat_arguments:
   "[顶部 Tab]顺序": ""
   "[关注列表]提示文字": ""
   "[调试]日志级别": "info"
+env_schema:
+  "关闭网易云音乐脚本":
+    name: "关闭网易云音乐脚本"
+    options: ["true", "false"]
+    default_value: "false"
+  "[底部 Tab]隐藏发现":
+    name: "[底部 Tab]隐藏发现"
+    options: ["true", "false"]
+    default_value: "false"
+  "[底部 Tab]隐藏漫游":
+    name: "[底部 Tab]隐藏漫游"
+    options: ["true", "false"]
+    default_value: "true"
+  "[底部 Tab]隐藏笔记":
+    name: "[底部 Tab]隐藏笔记"
+    options: ["true", "false"]
+    default_value: "false"
+  "[底部 Tab]隐藏关注":
+    name: "[底部 Tab]隐藏关注"
+    options: ["true", "false"]
+    default_value: "true"
+  "[底部 Tab]隐藏搜索":
+    name: "[底部 Tab]隐藏搜索"
+    options: ["true", "false"]
+    default_value: "true"
+  "[顶部 Tab]显示心动":
+    name: "[顶部 Tab]显示心动"
+    options: ["true", "false"]
+    default_value: "true"
+  "[顶部 Tab]显示音乐":
+    name: "[顶部 Tab]显示音乐"
+    options: ["true", "false"]
+    default_value: "false"
+  "[顶部 Tab]显示播客":
+    name: "[顶部 Tab]显示播客"
+    options: ["true", "false"]
+    default_value: "false"
+  "[顶部 Tab]显示听书":
+    name: "[顶部 Tab]显示听书"
+    options: ["true", "false"]
+    default_value: "false"
+  "[顶部 Tab]显示活动 Tab":
+    name: "[顶部 Tab]显示活动 Tab"
+    options: ["true", "false"]
+    default_value: "false"
+  "[关注列表]显示「没关注你」提示":
+    name: "[关注列表]显示「没关注你」提示"
+    options: ["true", "false"]
+    default_value: "true"
+  "[首页]问候语":
+    name: "[首页]问候语"
+    options: ["true", "false"]
+    default_value: "false"
+  "[首页]每日推荐":
+    name: "[首页]每日推荐"
+    options: ["true", "false"]
+    default_value: "false"
+  "[首页]推荐歌单":
+    name: "[首页]推荐歌单"
+    options: ["true", "false"]
+    default_value: "false"
+  "[首页]最近常听":
+    name: "[首页]最近常听"
+    options: ["true", "false"]
+    default_value: "false"
+  "[首页]音乐合伙人":
+    name: "[首页]音乐合伙人"
+    options: ["true", "false"]
+    default_value: "false"
+  "[首页]雷达歌单":
+    name: "[首页]雷达歌单"
+    options: ["true", "false"]
+    default_value: "true"
+  "[首页]排行榜":
+    name: "[首页]排行榜"
+    options: ["true", "false"]
+    default_value: "false"
+  "[首页]推荐专属歌单":
+    name: "[首页]推荐专属歌单"
+    options: ["true", "false"]
+    default_value: "false"
+  "[首页]你的专属歌单":
+    name: "[首页]你的专属歌单"
+    options: ["true", "false"]
+    default_value: "true"
+  "[首页]私房推荐歌曲":
+    name: "[首页]私房推荐歌曲"
+    options: ["true", "false"]
+    default_value: "true"
+  "[首页]红心相似歌曲":
+    name: "[首页]红心相似歌曲"
+    options: ["true", "false"]
+    default_value: "true"
+  "[底部 Tab]首页自定义名称":
+    name: "[底部 Tab]首页自定义名称"
+    default_value: ""
+  "[底部 Tab]我的自定义名称":
+    name: "[底部 Tab]我的自定义名称"
+    default_value: ""
+  "[底部 Tab]漫游自定义名称":
+    name: "[底部 Tab]漫游自定义名称"
+    default_value: ""
+  "[底部 Tab]笔记自定义名称":
+    name: "[底部 Tab]笔记自定义名称"
+    default_value: ""
+  "[底部 Tab]发现自定义名称":
+    name: "[底部 Tab]发现自定义名称"
+    default_value: ""
+  "[底部 Tab]搜索自定义名称":
+    name: "[底部 Tab]搜索自定义名称"
+    default_value: ""
+  "[顶部 Tab]心动自定义名称":
+    name: "[顶部 Tab]心动自定义名称"
+    default_value: ""
+  "[顶部 Tab]推荐自定义名称":
+    name: "[顶部 Tab]推荐自定义名称"
+    default_value: ""
+  "[顶部 Tab]音乐自定义名称":
+    name: "[顶部 Tab]音乐自定义名称"
+    default_value: ""
+  "[顶部 Tab]播客自定义名称":
+    name: "[顶部 Tab]播客自定义名称"
+    default_value: ""
+  "[顶部 Tab]听书自定义名称":
+    name: "[顶部 Tab]听书自定义名称"
+    default_value: ""
+  "[底部 Tab]顺序":
+    name: "[底部 Tab]顺序"
+    default_value: ""
+  "[顶部 Tab]顺序":
+    name: "[顶部 Tab]顺序"
+    default_value: ""
+  "[关注列表]提示文字":
+    name: "[关注列表]提示文字"
+    default_value: ""
+  "[调试]日志级别":
+    name: "[调试]日志级别"
+    options: ["info", "off", "error", "warn", "debug", "all"]
+    default_value: "info"
 rules:
   - domain:
       match: iadmat.nosdn.127.net

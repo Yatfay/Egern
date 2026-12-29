@@ -8,6 +8,19 @@ compat_arguments:
   "关闭京东脚本": false
   "关闭京东金融脚本": false
   "关闭京喜脚本": false
+env_schema:
+  "关闭京东脚本":
+    name: "关闭京东脚本"
+    options: ["true", "false"]
+    default_value: "false"
+  "关闭京东金融脚本":
+    name: "关闭京东金融脚本"
+    options: ["true", "false"]
+    default_value: "false"
+  "关闭京喜脚本":
+    name: "关闭京喜脚本"
+    options: ["true", "false"]
+    default_value: "false"
 rules:
   # 京东广告与追踪域名（fmz200 @2026-11-11 + zirawell @2026-05-20 + huangkouping @2026-11-02）
   - domain_suffix:
