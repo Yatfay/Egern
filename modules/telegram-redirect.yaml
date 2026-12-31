@@ -23,6 +23,9 @@ compat_arguments_schema:
     name: "Telegram客户端"
     default_value: "Telegram"
     options: ["Telegram", "Swiftgram", "Turrit", "Reza", "Regram", "Nagram", "iMe", "Nicegram", "Lingogram"]
+  "SCRIPT_URL":
+    name: "脚本地址 SCRIPT_URL"
+    default_value: "https://raw.githubusercontent.com/Yatfay/Egern/main/scripts/telegram-redirect.js?v=2"
 compat_arguments_desc: "Telegram客户端可选：Telegram、Swiftgram、Turrit、Reza、Regram、Nagram、iMe、Nicegram、Lingogram（填写名称，默认 Telegram）"
 scriptings:
   - http_request:

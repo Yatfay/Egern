@@ -244,6 +244,7 @@ scriptings:
       body_required: true
       binary_body: true
       timeout: 20
+      max_size: 10485760
       env:
         FX: "{{{[底部 Tab]隐藏发现}}}"
         MY: "{{{[底部 Tab]隐藏漫游}}}"

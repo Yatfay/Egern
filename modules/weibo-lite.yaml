@@ -172,6 +172,9 @@ mitm:
   hostnames:
     - weibointl.api.weibo.cn
     - api.weibo.cn
+    - api.weibo.com
+    - mapi.weibo.cn
+    - mapi.weibo.com
     - m.api.weibo.cn
     - bootpreload.uve.weibo.com
     - bootrealtime.uve.weibo.com

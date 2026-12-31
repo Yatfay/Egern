@@ -183,6 +183,7 @@ scriptings:
       body_required: true
       binary_body: true
       timeout: 20
+      max_size: 10485760
       env:
         MY: "{{{[隐藏底部]漫游标签}}}"
         DT: "{{{[隐藏底部]笔记标签}}}"
